@@ -14,3 +14,7 @@ Internet není potřeba. Složka images/ musí zůstat vedle index.html.
   nebo složku otevřít přes aplikaci, která umí zobrazit místní web (případně ji nahrát na vlastní web/NAS).
 
 Zdroj úloh a klíčů: Cermat (prijimacky.cermat.gov.cz), statistiky úspěšnosti: data.cermat.gov.cz. Úlohy jsou předmětem autorských práv CZVV; pouze pro soukromé procvičování.
+
+--- Verze 1.1 ---
+- Tlačítko „Odeslat Anně“ (výsledky / po každé části testu) otevře e-mailovou aplikaci s předvyplněnou zprávou – stačí stisknout Odeslat.
+- Sekce „Trénink“ načítá osobní trénink ze souboru trenink/trenink.js (formát viz TRENINK-FORMAT.md). Při offline použití musí složka trenink/ zůstat vedle index.html.
