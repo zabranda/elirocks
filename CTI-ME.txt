@@ -1,0 +1,16 @@
+PŘIJÍMAČKY 2027 – DIAGNOSTICKÝ TEST (offline)
+
+Spuštění: rozbalte celou složku a otevřete soubor index.html v prohlížeči (Chrome, Edge, Firefox, Safari).
+Internet není potřeba. Složka images/ musí zůstat vedle index.html.
+
+- Matematika: 61 úloh, Čeština: 64 úloh – originální úlohy Cermatu (JPZ 2024–2026, 4leté obory),
+  vybrané podle váhy témat a specifikace 2026/27. Test lze dělat po částech (průběh se ukládá v prohlížeči).
+- Mini test: krátký test z vybraných témat (přednostně dosud neřešené / chybné úlohy).
+- Konstrukce a úlohy s postupem hodnotí rodič podle oficiálního klíče Cermatu (zobrazí se po ukončení testu).
+- Výsledky: body po dovednostech a oblastech ve srovnání s průměrem uchazečů o 4letá gymnázia na stejných úlohách,
+  odhad bodů z 50 a srovnání s hranicemi přijetí (orientační).
+- Průběh je uložen jen v tomto prohlížeči na tomto zařízení – pro zálohu/přenos použijte Pro rodiče → Export / Import.
+- Tablet (iPad): otevírání místního souboru index.html je omezené; nejjednodušší je používat notebook,
+  nebo složku otevřít přes aplikaci, která umí zobrazit místní web (případně ji nahrát na vlastní web/NAS).
+
+Zdroj úloh a klíčů: Cermat (prijimacky.cermat.gov.cz), statistiky úspěšnosti: data.cermat.gov.cz. Úlohy jsou předmětem autorských práv CZVV; pouze pro soukromé procvičování.
