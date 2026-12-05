@@ -29,3 +29,8 @@ Zdroj úloh a klíčů: Cermat (prijimacky.cermat.gov.cz), statistiky úspěšno
 --- Verze 1.1 ---
 - Tlačítko „Odeslat Anně“ (výsledky / po každé části testu) otevře e-mailovou aplikaci s předvyplněnou zprávou – stačí stisknout Odeslat.
 - Sekce „Trénink“ načítá osobní trénink ze souboru trenink/trenink.js (formát viz TRENINK-FORMAT.md). Při offline použití musí složka trenink/ zůstat vedle index.html.
+
+--- Verze 1.3 ---
+- Přihlášení (e-mail + heslo, „Zůstat přihlášená“): po přihlášení se výsledky ukládají i do cloudu a Anna je uvidí automaticky. Bez přihlášení appka funguje dál, jen ukládá výsledky v tomto zařízení (nahoře je žlutý pruh).
+- Na každém zařízení se stačí přihlásit jednou. Na novém zařízení se po přihlášení stáhnou dřívější výsledky (nic se nemaže).
+- E-mail zůstal jako záloha: tlačítko „Poslat i e-mailem“.

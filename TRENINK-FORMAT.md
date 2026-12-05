@@ -1,9 +1,9 @@
-# JPZ trénink – data formats (app version 1.2.0)
+# JPZ trénink – data formats (app version 1.3.0)
 
 Two contracts live here:
 
 1. **`trenink/trenink.js`** – personal training data that Anna writes and pushes; the app (Elena's "Trénink" section) loads it.
-2. **Results block** – what the "Odeslat Anně" button puts into an email to `analyticka@agentmail.to`; Anna parses it.
+2. **Results block** – what the "Odeslat Anně" button puts into an email to `analyticka@agentmail.to`; Anna parses it. Since app 1.3.0 this e-mail is only the fallback: when Elena is logged in the same data goes to Supabase (see §5).
 
 Live site: https://zabranda.github.io/elirocks/ (GitHub Pages serves the repo root; a push goes live in about 1 minute).
 Repo: `zabranda/elirocks`, branch `main`. Source of the page: `/workspace/cermat/app_build/` (`template.html` + `build_html.py --site`).
@@ -305,3 +305,30 @@ google-chrome --headless=new --no-sandbox --allow-file-access-from-files --virtu
   --dump-dom "file:///workspace/jpz-site/index.html#traintest"   # prints <pre id="selftest"> with PASS/FAIL lines
 ```
 `#traintest` runs a built-in scenario against **whatever is in trenink/trenink.js** (loaded items listed, warnings printed as `INFO items=… warnings=[…]`). `#selftest`, `#flowtest`, `#flowtest-CJ`, `#mailtest` are the regression tests of scoring, full flow and mail building.
+
+## 5. Cloud (Supabase) – how app 1.3.0 reads and writes (Phase 5)
+
+The app is local-first: `localStorage` (`cermat-diag-v1`) stays the working copy; when Elena is logged in (Supabase Auth e-mail + password, session kept by supabase-js) it is mirrored to the database. Anna reads results **directly from the DB** (`anna.v_answers`, `public.attempts`, …) – the e-mail block of §2 is only the fallback ("Poslat i e-mailem").
+
+**Reading training** (instead of `trenink/trenink.js`) when logged in: `training_meta` (`updated`, `note`), `training_items.spec where active`, `training_explanations.spec where active` become `window.ELENA_TRENINK` (same schema as §1, `spec` = the exact item / explanation object). Rules: DB wins when it returns at least one row (meta, item or explanation); an empty DB result, being logged out, or an old app falls back to `trenink/trenink.js` (keep the file). If the DB is unreachable the last copy from the cloud is used (localStorage cache, same user). Anna edits training with `execute_sql` upserts (see SCHEMA.md §4) – no push or rebuild needed; Elena sees it after a reload / next login.
+
+**Writing** (all upserts, idempotent, debounced 1.5 s after every `save()`, plus on login and when the browser comes back online; failed batches are retried with back-off and shown as "Čeká na odeslání"):
+
+| table | row | how |
+|---|---|---|
+| `attempts` | one per attempt `(user_id, id)` | `subj`, `type` (`full` / `mini` / `trenink` / **`simulace`**), `items` (ordered ids), `pos`, `started_at`, `finished_at` (null = in progress), `sim`, `skill_summary` `{skill:{got,max,gy4}}` (same numbers as `sk` of the e-mail block; manual tasks not yet graded are not counted), `total_got/total_max`, `snap` (training item snapshots), `app_version`, `extra` |
+| `answers` | one per `(user_id, attempt_id, item_id)` | `resp` `{partId: answer}`, `done`, `skipped`, `time_s`, `answered_at`, `got`/`max` (points incl. parent points and overrides), `flags` (`n s u p o x k`, §2.2), `parent` `{partId: points}`, `overrides`, `skill`, `source_item`, `subj` |
+| `sends` | one per `(user_id, send_key)`, key `<attemptId>\|all` or `<attemptId>\|<part>` | automatically for every **finished** attempt after it was uploaded (`channel:'db'`, `hash` = same results hash as the badge); again when the results change (e.g. parent grading); also when Elena presses "Odeslat Anně teď". `channel:'email'` when she used the e-mail fallback |
+| `profiles` | one per login | `display_name`, `settings` = `{who, showKeyAfter, sound, active, lu}` |
+
+`attempts.extra`: `{ "lu": <ms, last local change of this attempt – used for "newest wins">, "v": "<app version>", "rest": { …unknown future fields of the attempt… } }`.
+
+**Simulation timing** (`attempts.sim`, for `type='simulace'`): the app's own `sim` object (= `sim` of §2.7 plus raw details: `src`, `title`, `official`, `plan`, `limitMs`, `phMs`, `t0`, `pauseMs`, `pauses:[{t,d}]` (explicit pauses, ms), `marked:{itemId:true}` (still marked at the end), `ch:{"2":[ids changed in pass 2],"3":[…]}`, `snap:[{el,empty,mark,done}]` (state at the end of pass 1 and 2), `alerted`, `phaseMs:[ms in pass1, pass2, check]`, `usedMs`, `empty:[ids]`, `emptyClosed:[ids]`, `timedOut`, `closed`) **plus** the normalised keys suggested in SCHEMA.md §2: `mode:'sim'`, `limit_s`, `phases:[{name:'pass1'|'pass2'|'check', planned_s, used_s}]`, `paused_s`, `over_limit_s` (always 0; the test locks at the limit). Per-item seconds stay in `answers.time_s`. Per-task changes in pass 2/3 = `sim.ch`; flag `k` in `answers.flags` = still marked.
+Unfinished simulations are uploaded as well (so Anna sees a started one) but are **not** pulled onto another device (a running timer must live on one device).
+
+**Merge** (login on another device, and on every sync): the app downloads the user's attempts, answers, sends and profile, then merges into localStorage – **never deleting anything on either side**:
+* attempts only on one side are kept (and uploaded / downloaded);
+* same attempt on both sides: per answer, a non-empty answer beats an empty one; otherwise the newer `answered_at` wins (tie → the side whose attempt has the newer `extra.lu`); `time_s` = max; `parent` points and `overrides` are merged key by key (newer attempt wins a conflict); `finished` = earliest of the two non-null values; `pos`/`sim` from the newer side (a closed simulation beats an open one); `snap` = union;
+* if the merged result differs from the cloud copy it is uploaded again; if it equals it, nothing is written;
+* `sends`: union, newer `sent_at` wins when hashes differ; profile settings: newer `settings.lu` wins.
+Anna should treat `attempts.updated_at` as server time of the last write, `extra.lu` as client time of the last change.
