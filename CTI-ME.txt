@@ -1,19 +1,30 @@
 PŘIJÍMAČKY 2027 – DIAGNOSTICKÝ TEST (offline)
 
-Spuštění: rozbalte celou složku a otevřete soubor index.html v prohlížeči (Chrome, Edge, Firefox, Safari).
-Internet není potřeba. Složka images/ musí zůstat vedle index.html.
+Živá stránka: https://zabranda.github.io/elirocks/
+(starší adresa zabranda.github.io/jpz-trenink už nefunguje; repositář se jmenuje zabranda/elirocks.)
 
-- Matematika: 61 úloh, Čeština: 64 úloh – originální úlohy Cermatu (JPZ 2024–2026, 4leté obory),
+Spuštění offline: rozbalte celou složku a otevřete soubor index.html v prohlížeči (Chrome, Edge, Firefox, Safari).
+Internet není potřeba. Složka images/ musí zůstat vedle index.html, složka trenink/ taky (osobní trénink).
+
+- Diagnostika: Matematika 61 úloh, Čeština 64 úloh – originální úlohy Cermatu (JPZ 2024–2026, 4leté obory),
   vybrané podle váhy témat a specifikace 2026/27. Test lze dělat po částech (průběh se ukládá v prohlížeči).
 - Mini test: krátký test z vybraných témat (přednostně dosud neřešené / chybné úlohy).
+- Ostrá simulace (verze 1.2): celý test jako u přijímaček – matematika 70 min (16 úloh / 50 b., skutečný test Cermatu JPZ 2026 B nebo D),
+  čeština 60 min (30 úloh / 50 b., sestavený podle specifikace, protože kompletní minulý test ČJ v aplikaci není).
+  Odpočet tří průchodů, označení úloh na později, strategie „Jak na test“.
 - Konstrukce a úlohy s postupem hodnotí rodič podle oficiálního klíče Cermatu (zobrazí se po ukončení testu).
 - Výsledky: body po dovednostech a oblastech ve srovnání s průměrem uchazečů o 4letá gymnázia na stejných úlohách,
-  odhad bodů z 50 a srovnání s hranicemi přijetí (orientační).
+  odhad bodů z 50 a srovnání s hranicemi přijetí (orientační). U simulace i přehled, jak padl čas.
 - Průběh je uložen jen v tomto prohlížeči na tomto zařízení – pro zálohu/přenos použijte Pro rodiče → Export / Import.
+- Tlačítko „Odeslat Anně“ otevře e-mail s výsledky (adresa, předmět i data jsou předvyplněné) – stačí stisknout Odeslat.
 - Tablet (iPad): otevírání místního souboru index.html je omezené; nejjednodušší je používat notebook,
   nebo složku otevřít přes aplikaci, která umí zobrazit místní web (případně ji nahrát na vlastní web/NAS).
 
 Zdroj úloh a klíčů: Cermat (prijimacky.cermat.gov.cz), statistiky úspěšnosti: data.cermat.gov.cz. Úlohy jsou předmětem autorských práv CZVV; pouze pro soukromé procvičování.
+
+--- Verze 1.2 ---
+- Ostrá simulace a stránka „Jak na test (strategie)“ – tři průchody s odpočtem, označení na později, pauza jen tlačítkem.
+- Výsledky simulace (čas, fáze, označené / změněné / prázdné úlohy) se posílají Anně v bloku výsledků (viz TRENINK-FORMAT.md, §2.7).
 
 --- Verze 1.1 ---
 - Tlačítko „Odeslat Anně“ (výsledky / po každé části testu) otevře e-mailovou aplikaci s předvyplněnou zprávou – stačí stisknout Odeslat.

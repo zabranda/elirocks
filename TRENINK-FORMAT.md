@@ -1,12 +1,12 @@
-# JPZ trénink – data formats (app version 1.1.0)
+# JPZ trénink – data formats (app version 1.2.0)
 
 Two contracts live here:
 
 1. **`trenink/trenink.js`** – personal training data that Anna writes and pushes; the app (Elena's "Trénink" section) loads it.
 2. **Results block** – what the "Odeslat Anně" button puts into an email to `analyticka@agentmail.to`; Anna parses it.
 
-Live site: https://zabranda.github.io/jpz-trenink/ (GitHub Pages serves the repo root; a push goes live in about 1 minute).
-Repo: `zabranda/jpz-trenink`, branch `main`. Source of the page: `/workspace/cermat/app_build/` (`template.html` + `build_html.py --site`).
+Live site: https://zabranda.github.io/elirocks/ (GitHub Pages serves the repo root; a push goes live in about 1 minute).
+Repo: `zabranda/elirocks`, branch `main`. Source of the page: `/workspace/cermat/app_build/` (`template.html` + `build_html.py --site`).
 **To change training you only edit `trenink/trenink.js` (and add images) and push – no rebuild needed.**
 
 ---------------------------------------------------------------------
@@ -180,7 +180,7 @@ Parse: take text between `===JPZ-DATA===` and `===KONEC===` (mail clients may re
 ### 2.2 JSON
 
 ```json
-{"v":1,"app":"1.1.0","who":"Elena","kind":"M","mode":"full","att":"<attempt id>","part":2,"parts":6,
+{"v":1,"app":"1.2.0","who":"Elena","kind":"M","mode":"full","att":"<attempt id>","part":2,"parts":6,
  "ts":"2026-12-05T10:31:07Z","fin":0,"chunk":[1,1],
  "it":["M-2026-A-05~B~2~2~~34", "M-2026-B-02~1/3~0~1~u~51", "..."],
  "sk":["M-A2~2~2~1.3","M-B1~0~1~0.6"]}
@@ -238,6 +238,40 @@ So Anna can accept: block in body, or attached `.json` (parse the JSON directly;
 `cermat-diag-v1.sent["<attemptId>|<part or all>"] = {ts, hash}`. The "odesláno" badge means the mail app was **opened** with the message, not that it was delivered; if the results change afterwards (e.g. parent grading) the badge turns to "odesláno dříve – změněno" and the button invites re-sending. So duplicates are possible: dedupe by `att`+`part`, latest `ts`.
 
 ---------------------------------------------------------------------
+
+### 2.7 Ostrá simulace (app 1.2.0)
+
+When the attempt is a simulation (`mode` in the JSON is `simulace`), the subject is
+`JPZ vysledky <Name> <date> matematika|cestina simulace <src>`
+where `<src>` is the paper id without the subject prefix: `2026-B`, `2026-D`, `S1`, `S2`.
+Examples: `JPZ vysledky Elena 2026-12-05 matematika simulace 2026-B`,
+`JPZ vysledky Elena 2026-12-05 cestina simulace S1`.
+The send is always the **whole test** (`part: null`); splitting into mailto chunks still applies (`chunk`).
+
+Chunk 1 (and the fallback JSON) also contains a compact `sim` object:
+
+```json
+{"src":"M-2026-B","lim":70,"ph":[35,20,15],"t":[35.0,18.2,9.1],"pau":[1,3.5],"mk":4,"c2":3,"c3":1,"em":2,"ec":1,"to":0,"c2i":[3,7,11],"c3i":[1]}
+```
+
+| key | meaning |
+|---|---|
+| `src` | paper id: official math `M-2026-B` (JPZ 2026 řádný B, 16 úloh / 50 b.) or `M-2026-D` (náhradní D, 16/50); compiled Czech `CJ-S1` or `CJ-S2` (30 úloh / 50 b. according to the 2026/27 blueprint: 17×1b mc, 4×2b tf, 4×2b open, 1×3b errlist, 1×4b errlist, 1×3b match, 1×4b match, 1×3b order). The app prefers a paper Elena has seen the least (diagnostic, mini, training or a previous sim all count). Default unused math paper is 2026 B. |
+| `lim` | official time in minutes (70 math / 60 Czech) |
+| `ph` | planned phase lengths in minutes: math `[35,20,15]` (1. průchod, 2. průchod, kontrola), Czech `[40,15,5]` |
+| `t` | actual minutes spent in each phase (1 decimal; the last phase may be short if she handed in early) |
+| `pau` | `[count, minutes]` – explicit pauses only |
+| `mk` | how many tasks were still flagged "na později" at the end |
+| `c2`, `c3` | how many tasks she changed or first edited in pass 2 / in the final check |
+| `c2i`, `c3i` | 1-based indices of those tasks in `it` (same order as the test) |
+| `em` | empty tasks at the end |
+| `ec` | of those, closed tasks (mc / tf / match / order) left empty |
+| `to` | 1 if the test locked because time ran out, else 0 |
+
+Item strings are unchanged, with one extra **flag** `k` = the item was still marked "na později" at send time. Per-task time is the existing last field (seconds).
+
+The 1800-character URL limit and splitting rules are unchanged. A 16-item math sim typically fits in **one** email (~1.6 kB); a 30-item Czech sim may split into two. `sim` is only in chunk 1 (together with `sk`).
+
 
 ## 3. Example `trenink.js`
 
