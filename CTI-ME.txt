@@ -34,3 +34,12 @@ Zdroj úloh a klíčů: Cermat (prijimacky.cermat.gov.cz), statistiky úspěšno
 - Přihlášení (e-mail + heslo, „Zůstat přihlášená“): po přihlášení se výsledky ukládají i do cloudu a Anna je uvidí automaticky. Bez přihlášení appka funguje dál, jen ukládá výsledky v tomto zařízení (nahoře je žlutý pruh).
 - Na každém zařízení se stačí přihlásit jednou. Na novém zařízení se po přihlášení stáhnou dřívější výsledky (nic se nemaže).
 - E-mail zůstal jako záloha: tlačítko „Poslat i e-mailem“.
+
+--- Verze 1.4 ---
+- Postup řešení ke každé úloze (213 úloh): v mini testu a tréninku hned po odeslání úlohy, u diagnostiky a ostré simulace až ve výsledcích po dokončení.
+  Složka vysvetleni/ musí zůstat vedle index.html (načítá se, až když je potřeba).
+- Ostrá simulace vypadá jako záznamový arch: křížky do čtverečků A–E / A N, oprava = zabarvený čtvereček, výsledky do bílých polí,
+  tlačítko „📄 Arch“ s přehledem prázdných polí a připomínka „přenos do archu“ 5 minut před koncem (matematika).
+- Nová stránka „Jak neztratit body na archu“ (menu Arch) s pravidly z oficiálních pokynů a klíčů Cermatu a odkazy na originály.
+- Pro rodiče: u každé úlohy k ohodnocení rámeček „Jak bodovat“ s pravidly částečného bodování z klíče Cermatu.
+- Nová stránka „Můj pokrok“: odhad bodů, dovednosti barevně, vývoj bodů, tempo a „Co trénovat“ s tlačítkem na mini test.

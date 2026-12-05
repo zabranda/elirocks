@@ -1,4 +1,4 @@
-# JPZ trénink – data formats (app version 1.3.0)
+# JPZ trénink – data formats (app version 1.4.0)
 
 Two contracts live here:
 
@@ -332,3 +332,50 @@ Unfinished simulations are uploaded as well (so Anna sees a started one) but are
 * if the merged result differs from the cloud copy it is uploaded again; if it equals it, nothing is written;
 * `sends`: union, newer `sent_at` wins when hashes differ; profile settings: newer `settings.lu` wins.
 Anna should treat `attempts.updated_at` as server time of the last write, `extra.lu` as client time of the last change.
+
+
+---------------------------------------------------------------------
+
+## 6. App 1.4.0 (Phase 6) – vysvětlení, záznamový arch, Můj pokrok
+
+Nothing in §1–§5 changed: `trenink.js`, the results e-mail/JSON, localStorage keys
+(`cermat-diag-v1`, `elirocks-sync-v1`, `elirocks-remember`, `elirocks-train-cache-v1`, `sb-…-auth-token`)
+and the Supabase tables are the same. New things:
+
+### 6.1 `vysvetleni/vysvetleni.js` (static, loaded lazily)
+Loaded with a `<script>` tag only when an explanation or scoring guide is first shown (works on `file://` too),
+so the first page load is not slower. Format:
+
+```js
+window.ELI_VYSV = { v: "1.4.0", n: 213, items: {
+  "M-2026-D-02": {
+    s: ["2.1 0,5·(−0,04) = −0,02 … = **−2,02**.", "…"],   // steps, **bold** = final answer (rendered with fmt())
+    z: "Řešení krok za krokem (ověřeno podle oficiálního klíče Cermat)",   // source label
+    u: "https://prijimacky.cermat.gov.cz/…/M9D_2026_KSR.pdf",  ul: "Klíč správných řešení (PDF)",
+    u2: "https://prijimacky.cermat.gov.cz/…/M9D_2026_VZA.pdf", u2l: "Správně vyplněný záznamový arch (PDF)",
+    g: "2 max. 4 b.\n 2.1 −2,02 1 b. …"   // only items with parent-scored parts: partial-credit rules copied from the KSR/rozšířený klíč
+  } } };
+```
+Keys are the item ids of `appdata.json`. Training items (`trenink.js`) keep their own `explanations[]` (§1.4).
+Source/build: `/workspace/cermat/vysv/` (`m_expl.py` math, `cj_manual.py` + `cj_auto.json` Czech, `ksr_blocks.json` guides, `build_vysv.py` → `vysvetleni.js`).
+
+When it is shown: after each submitted item in **mini tests and Trénink** (feedback step), and in **results/review only after
+a diagnostic test or ostrá simulace is finished** (`vysvAllowed(att)`); never while a timed simulation or an unfinished diagnostic is running.
+Results have a "Postup ke všem úlohám" section; parent review has "Jak bodovat" (field `g` + generic rules) per item.
+
+### 6.2 Attempt fields (new, optional, inside `attempt.sim`; synced as part of the existing `sim` jsonb)
+| field | meaning |
+|---|---|
+| `sim.fix` | `{ itemId: { partId: ["A", …] } }` – closed answers Elena changed in the arch view (old box shown "zabarvený"). Purely informational; scoring uses `answers[..].resp` as before. |
+| `sim.archRem` | timestamp (sim clock) of the "zbývá 5 minut – přenos do archu" reminder (matematika only; ČJ already has the 5-min kontrola message). |
+
+Older attempts without these fields work unchanged.
+
+### 6.3 Data fixes in `appdata.json` (1.4.0)
+* `M-2026-C-14` was a closed A–E item mis-typed as manual → now `kind:"mc"`, key `C` (auto-scored).
+* `CJ-2024-D-16` had a garbled key → now `kind:"errlist"`, key `bezobratlých, spletly, změti, zpočátku` (auto-scored, −1 b. per error).
+* `keytxt` of parent-scored parts whose formulas were lost in PDF extraction were corrected from the KSR (e.g. `M-2026-D-05` 5.2 `3r/8`).
+
+### 6.4 New routes
+`#pokrok` (Můj pokrok – computed client-side from `S.attempts`, i.e. local + synced attempts; latest answer per item),
+`#arch` (Jak neztratit body na archu). Tests: `#vysvtest`, `#archtest`, `#pokroktest` (plus all older suites).
