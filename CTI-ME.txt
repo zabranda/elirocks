@@ -43,3 +43,12 @@ Zdroj úloh a klíčů: Cermat (prijimacky.cermat.gov.cz), statistiky úspěšno
 - Nová stránka „Jak neztratit body na archu“ (menu Arch) s pravidly z oficiálních pokynů a klíčů Cermatu a odkazy na originály.
 - Pro rodiče: u každé úlohy k ohodnocení rámeček „Jak bodovat“ s pravidly částečného bodování z klíče Cermatu.
 - Nová stránka „Můj pokrok“: odhad bodů, dovednosti barevně, vývoj bodů, tempo a „Co trénovat“ s tlačítkem na mini test.
+
+--- Verze 1.5 ---
+- Nové stránky v menu: „⚠️ Pasti“ (12 pastí z ostrých testů Cermatu v matematice, včetně strategie pro úlohu 16, nových typů úloh a priorit tréninku) a „📒 Tahák“ (12 oblastí, 172 vzorců k rychlému opakování).
+- Když ti v mini testu, v tréninku nebo ve výsledcích vyjde úloha špatně a sedí na ni některá past, ukáže se pod postupem oranžový rámeček s pastí. U úloh matematiky je tlačítko „📒 Připomeň si vzorec“ (vede do taháku).
+- V rozdělané diagnostice a v ostré simulaci se pasti ani odkaz na vzorce NEukazují (jako u postupu řešení – u skutečných přijímaček tahák nebude). Zobrazí se až ve výsledcích po dokončení.
+  Rozdělaná diagnostika zůstává beze změny, pokračuje se na stejné úloze.
+- Složka pasti/ musí zůstat vedle index.html (načítá se, až když je potřeba).
+- Zdroj: prijimackynaskolu.cz/pasti-a-tahaky – autor původních materiálů zdenekmach, web Patrick Zandl a Hlídač státu, licence CC BY-NC 4.0
+  (https://creativecommons.org/licenses/by-nc/4.0/deed.cs). Použito jen pro osobní nekomerční procvičování.

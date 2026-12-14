@@ -1,4 +1,4 @@
-# JPZ trénink – data formats (app version 1.4.0)
+# JPZ trénink – data formats (app version 1.5.0)
 
 Two contracts live here:
 
@@ -379,3 +379,26 @@ Older attempts without these fields work unchanged.
 ### 6.4 New routes
 `#pokrok` (Můj pokrok – computed client-side from `S.attempts`, i.e. local + synced attempts; latest answer per item),
 `#arch` (Jak neztratit body na archu). Tests: `#vysvtest`, `#archtest`, `#pokroktest` (plus all older suites).
+
+
+## 7. App 1.5.0 (Phase 7) – Pasti z matematiky, Tahák vzorců
+
+Nothing in §1–§6 changed: item ids, item order, the diagnostic item set, the attempt/answer data format, localStorage keys
+and the Supabase tables are the same. Phase 7 never calls `save()` and adds no stored state.
+
+### 7.1 `pasti/pasti-tahak.js` (static, loaded lazily)
+`window.ELI_P7` = `{ v, src, license, author, web, pasti:{intro, traps:[{n,t,h}], chapters:[{id,t,h}], formulas}, tahak:{intro, areas:[{n,id,t,h}], formulas} }`.
+`h` is sanitized HTML with MathML (`<math>`, native browser rendering; the TeX annotations of the source are dropped). Loaded with `?v=<APP_VER>` on first use of the page
+(no service worker, so this query string is the cache buster). Source (CC BY-NC 4.0, author zdenekmach, web Patrick Zandl a Hlídač státu):
+https://www.prijimackynaskolu.cz/pasti-a-tahaky/pasti-matematika (12 pastí + 4 další kapitoly, 213 vzorců) and /tahak-matematika (12 oblastí, 172 vzorců).
+Build: `/workspace/jpz-p7/` (`extract.py` page → content, `build_maps.py` item maps, `patch_phase7.py` template → `app_build/template.html`, `build_html.py --site` copies the data file).
+
+### 7.2 Mapping (inline in index.html, `P7_MAP`)
+* `traps[itemId] = [[trapNo, note], …]` – conservative: items that the source cites as its example, or that clearly have the same structure.
+  Shown as an orange box **only when the item was answered and scored below its maximum**, together with the explanation (`vysvHTML` wrapper).
+* `areas[itemId] = [areaNo, …]` (1–12 = tahák areas) – "📒 Připomeň si vzorec: <oblast>" link(s). Items from `trenink.js` (not in `appdata.json`) get links by `skillAreas[skill]`; they never get trap boxes.
+* Visibility = same rule as the explanation (`vysvAllowed(att)`): never in an unfinished diagnostic (type full) or a running simulation; shown in mini tests / Trénink (also while answering, for the link) and on feedback/results/review screens.
+
+### 7.3 Routes and tests
+Menu `⚠️ Pasti` (route `pasti`) and `📒 Tahák` (route `tahak`; ARG `{a:'<n>', back:{r,a}}` scrolls to the trap/area and shows "← Zpět"). "Pro rodiče" has a "Zdroje studijních materiálů" card.
+Test suite `#p7test`; demos `#demo-p7-pasti`, `-past3`, `-tahak`, `-tahak4`, `-training`, `-wrong`, `-diag`, `-results`.

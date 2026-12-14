@@ -4,6 +4,8 @@
 
 Repositář: [zabranda/elirocks](https://github.com/zabranda/elirocks) (dříve `zabranda/jpz-trenink`; stará adresa GitHub Pages už vrací 404).
 
-Offline kopie: rozbalte složku a otevřete `index.html` (musí zůstat vedle `images/` a `trenink/`). Návod pro Elenu a rodiče je v `CTI-ME.txt`. Formát osobního tréninku a e-mailu s výsledky: `TRENINK-FORMAT.md`.
+Offline kopie: rozbalte složku a otevřete `index.html` (musí zůstat vedle `images/`, `trenink/`, `vysvetleni/` a `pasti/`). Návod pro Elenu a rodiče je v `CTI-ME.txt`. Formát osobního tréninku a e-mailu s výsledky: `TRENINK-FORMAT.md`.
 
 Zdroj úloh: Cermat (CZVV), pouze pro soukromé procvičování.
+
+Studijní materiály (Pasti z matematiky, Tahák vzorců; soubor `pasti/pasti-tahak.js`): zdroj [prijimackynaskolu.cz/pasti-a-tahaky](https://www.prijimackynaskolu.cz/pasti-a-tahaky), autor původních materiálů zdenekmach ([prijimacky-cermat](https://github.com/zdenekmach/prijimacky-cermat)), web Patrick Zandl a Hlídač státu, licence [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.cs) – pouze osobní nekomerční použití; obsah převzat beze změny významu, upraveno jen zobrazení (MathML, tabulky).
