@@ -90,3 +90,15 @@ Zdroj úloh a klíčů: Cermat (prijimacky.cermat.gov.cz), statistiky úspěšno
   Každý týden 3 krátké bloky (úterý, čtvrtek, sobota), tlačítko „▶ Začít“ spustí rovnou správnou aktivitu.
   Splněné bloky se odškrtnou samy, rozbor jde odškrtnout ručně. Plán se každý týden přizpůsobí nejslabším dovednostem.
   Rodiče plán vidí v „Pro rodiče“. Plán je uložený jen v prohlížeči.
+
+--- Verze 1.8 ---
+- Horní menu ukazuje, kde zrovna jsi: aktivní záložka je bílá, tučná a podtržená oranžovou linkou. Na mobilu se menu posouvá
+  prstem do stran a aktivní záložka se sama posune tak, aby byla vidět.
+- 🏫 Kam bych se dostal(a)?: po dokončeném celém testu (diagnostika nebo simulace) je ve Výsledcích a v Mém pokroku karta
+  „Ukázat školy“. Jednou nastavíš, odkud jezdíš (zastávka PID, tvoje poloha nebo adresa – ukládá se jen v prohlížeči), a uvidíš
+  obory v Praze a Středočeském kraji, kam se loni (přijímačky 2026) dostali uchazeči s podobným součtem bodů ČJ + M,
+  do 30/45/60/75/90 minut MHD. Skupiny: s rezervou, těsně, kousek chybí (motivace!), bez oficiálního minima, zatím mimo dosah.
+  Gymnázium Čakovice a Gymnázium Jana Patočky jsou vždy nahoře jako ⭐ tvůj cíl. Když chybí test z češtiny, nastavíš odhad posuvníkem.
+  Je to orientační: „loni min.“ je nejnižší výsledek mezi přijatými, ne hranice; školy berou i prospěch a vlastní zkoušky.
+  V rozdělaném testu ani při běžící simulaci se nabídka neukazuje.
+  Zdroje: prijimackynaskolu.cz (Hlídač státu, data CERMAT, CC BY 4.0), jízdní řády Otevřená data PID (CC BY).

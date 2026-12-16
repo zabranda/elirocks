@@ -445,3 +445,16 @@ For each answered item: lost = scored max − got (parts pending parent grading 
 
 ### 9.5 Tests
 `#p9test` (plus regressions `#p8test #p7test #realtest #selftest #vysvtest #archtest #pokroktest #simtest #traintest #flowtest #flowtest-CJ #mailtest #synctest`). Build: `/workspace/jpz-p9/patch_phase9.py` (template_phase8.html → template.html), then `build_html.py --site`.
+
+
+## 10. Kam bych se dostal(a) + aktivní záložka (app 1.8.0, 2026-12-16) – no migration
+
+**Menu.** Každé tlačítko v `header.top nav` má `data-route`; po každém `render()` dostane aktivní `.is-active` + `aria-current="page"`. Mapování: run/fb → Simulace (simulace), Trénink (mini, trénink) nebo Domů (diagnostika); review → Výsledky; mini → Trénink; kam → Výsledky (nebo Pokrok, když se tam přišlo z Pokroku); login → nic. Na šířce ≤ 600 px je menu jeden vodorovně posuvný řádek a aktivní záložka se posune doprostřed.
+
+**Kam bych se dostal(a)** (route `kam`, karta `#p10teaser` ve Výsledcích dokončeného celého testu/simulace a v Mém pokroku).
+- Blokace (`p10Block`): běžící simulace (i pozastavená) → nic; rozdělaný celý test/simulace novější než poslední dokončený → nic; žádný dokončený celý test → jen informace. V `run` se nikdy nevykresluje.
+- Body: poslední dokončený celý test nebo simulace pro každý předmět, `round(50 × got / max)` (úlohy čekající na hodnocení rodičem se nepočítají). Chybí-li předmět, je to odhad z posuvníku (výchozí = body z druhého předmětu). Součet ČJ + M (max 100) se porovná s `nejnizsi_vysledek_prijatych` (nejnižší výsledek JPZ mezi přijatými, CERMAT, jen při ≥ 10 přijatých): ≥ +5 „s rezervou“, 0…+4 „těsně“, −1…−8 „kousek chybí“, horší „zatím mimo dosah“; bez minima srovnání s průměrem přijatých.
+- Data (`skoly/skoly-data.js`, `window.ELI_KAM`): 274 škol / 611 oborů (Praha + Středočeský kraj; typy G4, lycea, SOŠ, SOU s maturitou) z `obory-1-kolo-2026.csv` (prijimackynaskolu.cz/pro-novinare, CC BY 4.0, stav CERMAT k 17. 8. 2026), průměry ČJ/M přijatých, poloha a web ze školních JSON stránek téhož webu, podíl JPZ v hodnocení z `kriteria-2026-obory.csv` (strojový přepis, neověřený). Seznam 7 244 uzlů zastávek PID `[název, lat, lon, pásmo]`.
+- Jízdní doby (`skoly/tt/<buňka>.json`, buňka = floor(lat/0.05)_floor(lon/0.08)): `{c, i:[index uzlu], t:[řetězec]}`, znak k = minuty k-té škole: kód 33 `!` = víc než 90 min / bez spojení, jinak m = kód − 35 (kódy > 92 o 1 méně, \\ se vynechává). Výpočet: `/workspace/jpz-p10/tt/raptor.js` (reverzní Connection Scan na GTFS PID pro čtvrtek 17. 12. 2026, příjezd nejpozději 7:30 / 7:45 / 8:00, bere se nejkratší; pěší přestupy ≤ 450 m, 1 min rezerva; chůze od zastávky ke škole ≤ 15 min; chůze 4,8 km/h × 1,3) → `/workspace/jpz-p10/build_kam_data.py`. V prohlížeči: domov = zastávka (+ zvolené minuty pěšky, + uzly do 450 m) nebo souřadnice (uzly do 1,3 km) a min(chůze + jízda, chůze přímo ke škole).
+- localStorage `elirocks-kam-v1` = `{home:{kind:'stop'|'geo'|'addr', la, lo, i?, nm?, walk?}, limit, types, cjGuess?, mGuess?, walkPref?, tt:{key,t}}`; nesynchronizuje se, do databáze nic nejde.
+- Aktualizace na 2027: stáhnout nové CSV z prijimackynaskolu.cz/pro-novinare (po srpnu 2027) a nový GTFS z data.pid.cz, spustit `node tt/raptor.js` a `python3 build_kam_data.py`, pak `build_html.py --site`.
