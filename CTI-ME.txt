@@ -71,3 +71,22 @@ Zdroj úloh a klíčů: Cermat (prijimacky.cermat.gov.cz), statistiky úspěšno
 - Rozdělaná diagnostika pokračuje na stejné úloze. Na úvodní stránce je připomínka „Narýsovat je teď“ pro konstrukční úlohy,
   které jsi předtím přeskočila bez nákresu.
 - Nákresy nejsou v souboru z Pro rodiče → Export (jsou v cloudu a v prohlížeči).
+
+--- Verze 1.7 ---
+- 🟢 Snadné body napřed: ve výsledcích každého dokončeného testu a v „Můj pokrok“ je seznam ztracených bodů
+  seřazený podle hodnoty (ztracené body × kolik % uchazečů úlohu vyřešilo). Nahoře jsou snadné a střední úlohy, kde jsi ztratila body,
+  které většina získá – u každé je dovednost a tlačítko „🎯 Procvičit“ (mini test z této dovednosti).
+  Odhad „Kdyby získala snadné a střední body: +X b. → odhad Y“ a srovnání součtu ČJ + M s hranicemi Čakovic a Patočky.
+  Těžké úlohy (vyřešilo je méně než 25 % uchazečů) jsou zvlášť jako „⏭️ Nech na konec“ s radou ke strategii tří průchodů.
+  Body, které ještě čekají na ohodnocení rodičem, se jako ztracené nepočítají.
+- 💡 Nápověda krok za krokem: v mini testu a v tréninku je pod odpovědí tlačítko „💡 Nápověda“. Každé kliknutí odkryje jeden krok
+  postupu, výsledek se ukáže až jako poslední krok („✅ Výsledek“). Zkus to nejdřív sama! Body se za nápovědu nestrhávají,
+  ale zapíše se to a v „Můj pokrok“ se správná odpověď s nápovědou počítá jen z poloviny. Anna to uvidí také.
+  Ve výsledcích dokončeného testu je u chybných úloh stejné procházení postupu krok za krokem.
+  V rozdělané diagnostice a v ostré simulaci nápověda NENÍ (ani když je zapnuté „ukazovat správnou odpověď hned“).
+- 📅 Plán: nová stránka v menu a karta „Dnes / tento týden“ na úvodu. Odpočet do 1. termínu JPZ (pondělí 12. 4. 2027; 2. termín 13. 4. 2027;
+  přihlášky na SŠ 1.–22. 2. 2027; zdroj prijimacky.cermat.gov.cz). Tři fáze: teď – 31. 1. trénink témat (nejdřív dokončit diagnostiku),
+  únor smíšené mini testy, březen–duben ostré simulace na čas každé 2 týdny střídavě matematika a čeština + rozbor.
+  Každý týden 3 krátké bloky (úterý, čtvrtek, sobota), tlačítko „▶ Začít“ spustí rovnou správnou aktivitu.
+  Splněné bloky se odškrtnou samy, rozbor jde odškrtnout ručně. Plán se každý týden přizpůsobí nejslabším dovednostem.
+  Rodiče plán vidí v „Pro rodiče“. Plán je uložený jen v prohlížeči.

@@ -1,4 +1,4 @@
-# JPZ trénink – data formats (app version 1.6.0)
+# JPZ trénink – data formats (app version 1.7.0)
 
 Two contracts live here:
 
@@ -417,3 +417,31 @@ What is new:
 * **Visibility:** the pad itself never shows a key/solution. The drawing is shown next to the Cermat key in "Hodnocení rodičem", in Výsledky (per-item details) and in "Kontrola úlohy" (mini test / Trénink / showKeyAfter) – i.e. only where the key was already shown before.
 * **Home:** for an unfinished full diagnostic, construction items before the current position that were answered with nothing (no note, no drawing, no paper choice) get a "Narýsovat je teď" button (sets `pos` to the first one).
 * **Routes/tests:** suite `#p8test` (42 checks); demos `#demo-p8-diag`, `-blank`, `-sim`, `-review`, `-results`, `-fb`, `-home`. Build: `/workspace/jpz-p8/` (`phase8.js`, `phase8.css`, `patch_phase8.py` → `app_build/template.html`, then `build_html.py --site`).
+
+## 9. App 1.7.0 (Phase 9) – Snadné body napřed, nápovědy krok za krokem, Plán do dubna
+
+### 9.1 Hint usage – `attempt.hints` (optional, additive)
+```json
+"hints": {"M-2026-B-15": 2, "T-M-001": 1}
+```
+* Keyed by item id; value = number of hint steps Elena revealed **before answering** in a mini test or training attempt (max over re-visits). Reviewing steps in finished results is not recorded.
+* Stored on the attempt object, so it syncs through the existing `attempts.extra.rest` jsonb (no DB migration). On merge between devices the per-item maximum is kept. Attempts pulled for the first time get it from `extra.rest`.
+* Never written in the diagnostic (`type:"full"`) or simulations – the hint button does not exist there.
+* Score is unchanged. In **Můj pokrok** (`pkLatest`) a correct answer with `hints > 0` counts as half of its points (weaker mastery); wrong answers are unchanged.
+
+### 9.2 Results for Anna
+* Email / results block: an item answered with hints gets flag `h` in the flags field (`id~resp~got~max~flags~time`), and the first chunk (and `full`) gets `"hints": {itemId: n}`.
+* SQL: `select id, extra->'rest'->'hints' as hints from public.attempts where extra->'rest' ? 'hints';`
+
+### 9.3 Snadné body napřed
+For each answered item: lost = scored max − got (parts pending parent grading are excluded and shown as pending). Value = lost × pctAll / 100 (falls back to pctGy4, then 40). Bands by pctAll: snadná ≥ 45 %, střední 25–45 %, těžká < 25 %. Easy/medium misses are listed by value with a “Procvičit” button (`startMiniSkill`, 6 items). Estimate: +lost(easy+medium) scaled to 50 points of the subject; combined with the other subject’s “Můj pokrok” estimate vs CUT (Čakovice 60–65, Patočka 77–90). On “Můj pokrok” the rows come from the latest attempt per item and the base estimate is the progress-model estimate.
+
+### 9.4 Plán do dubna
+* Route `plan` (menu “📅 Plán”), home card, parent card. Dates (Cermat, https://prijimacky.cermat.gov.cz/menu/jednotna-prijimaci-zkouska.html): 4-year fields 1st term 12 April 2027, 2nd term 13 April 2027, alternate 29 and 30 April 2027; applications 1–22 February 2027.
+* Phases: until 31 Jan 2027 topic training by weakest skills (`pkTodo`); February mixed mini tests + review; March–April simulation every second week from the week of 1 March (M, CJ, M), review after each.
+* While any diagnostic subject is unfinished, the plan is “finish the diagnostic first”.
+* 3 blocks per week (Tue/Thu/Sat; simulation weeks Wed/Sat/Sun). Done automatically: skill mini = an answered item of that skill in a mini/training attempt that week; mixed = ≥ 3 answered items of a mini of that subject that week; simulation = finished simulation of that subject that week; diagnostic = diagnostic finished. Review/reading blocks can be ticked manually.
+* localStorage `elirocks-plan-v1` = `{v:1, manual:{"<monday ISO>|<index>": timestamp}}` – only manual ticks; everything else is computed. Not synced, no DB change.
+
+### 9.5 Tests
+`#p9test` (plus regressions `#p8test #p7test #realtest #selftest #vysvtest #archtest #pokroktest #simtest #traintest #flowtest #flowtest-CJ #mailtest #synctest`). Build: `/workspace/jpz-p9/patch_phase9.py` (template_phase8.html → template.html), then `build_html.py --site`.
