@@ -1,4 +1,4 @@
-# JPZ trénink – data formats (app version 1.5.0)
+# JPZ trénink – data formats (app version 1.6.0)
 
 Two contracts live here:
 
@@ -402,3 +402,18 @@ Build: `/workspace/jpz-p7/` (`extract.py` page → content, `build_maps.py` item
 ### 7.3 Routes and tests
 Menu `⚠️ Pasti` (route `pasti`) and `📒 Tahák` (route `tahak`; ARG `{a:'<n>', back:{r,a}}` scrolls to the trap/area and shows "← Zpět"). "Pro rodiče" has a "Zdroje studijních materiálů" card.
 Test suite `#p7test`; demos `#demo-p7-pasti`, `-past3`, `-tahak`, `-tahak4`, `-training`, `-wrong`, `-diag`, `-results`.
+
+## 8. App 1.6.0 (Phase 8) – rýsování v aplikaci (konstrukční úlohy)
+
+Nothing in §1–§7 changed in a breaking way: item ids, order, the diagnostic set and the `cermat-diag-v1` structure are the same.
+What is new:
+
+* **Which items get the drawing pad:** every part with `why: "konstrukce"` (Cermat items of skills M-D1/M-D2/M-D3, 13 items, 7 in the diagnostic). Only the first such part of an item gets the pad.
+  Background = the item's first stimulus image (`stim[0]`, the figure with the given points/lines) – for training items `stim_image`, else `image`, else a blank 803×560 sheet.
+  **Training items** can use it too: explicit form, `"parts":[{"id":"1","type":"manual","why":"konstrukce","keytxt":"…","max":3}]` plus `stim_image` with the figure (110 dpi, i.e. 1 cm = 43.3 px, if the ruler readout should be true to scale).
+* **Answer:** `resp[part]` = `"✏️ nákres v aplikaci"` (drawing has ≥1 element) or `"📝 rýsováno na papíře"` (the "Rýsuji na papíře" choice), optionally `" – <poznámka>"` (the note field). Such an answer counts as answered (`hasAns`), is never auto-scored and stays pending (`u`) until the parent enters points.
+  In the e-mail results block the item looks like before (`~u~` flag, the marker as the response text).
+* **Storage:** vectors in localStorage `elirocks-draw-v1` (not inside `cermat-diag-v1`), cloud = table `public.drawings` + private bucket `drawings` (`<uid>/<attempt>/<item>.png`). Format, RLS and Anna's SQL: `/workspace/cermat/supabase/SCHEMA.md` §8. Anna renders drawings with `/workspace/cermat/drawings/render_drawings.py`.
+* **Visibility:** the pad itself never shows a key/solution. The drawing is shown next to the Cermat key in "Hodnocení rodičem", in Výsledky (per-item details) and in "Kontrola úlohy" (mini test / Trénink / showKeyAfter) – i.e. only where the key was already shown before.
+* **Home:** for an unfinished full diagnostic, construction items before the current position that were answered with nothing (no note, no drawing, no paper choice) get a "Narýsovat je teď" button (sets `pos` to the first one).
+* **Routes/tests:** suite `#p8test` (42 checks); demos `#demo-p8-diag`, `-blank`, `-sim`, `-review`, `-results`, `-fb`, `-home`. Build: `/workspace/jpz-p8/` (`phase8.js`, `phase8.css`, `patch_phase8.py` → `app_build/template.html`, then `build_html.py --site`).

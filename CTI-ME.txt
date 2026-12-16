@@ -12,7 +12,7 @@ Internet není potřeba. Složka images/ musí zůstat vedle index.html, složka
 - Ostrá simulace (verze 1.2): celý test jako u přijímaček – matematika 70 min (16 úloh / 50 b., skutečný test Cermatu JPZ 2026 B nebo D),
   čeština 60 min (30 úloh / 50 b., sestavený podle specifikace, protože kompletní minulý test ČJ v aplikaci není).
   Odpočet tří průchodů, označení úloh na později, strategie „Jak na test“.
-- Konstrukce a úlohy s postupem hodnotí rodič podle oficiálního klíče Cermatu (zobrazí se po ukončení testu).
+- Konstrukce a úlohy s postupem hodnotí rodič podle oficiálního klíče Cermatu (zobrazí se po ukončení testu). Konstrukce jde od verze 1.6 rýsovat i přímo v aplikaci (iPad, Apple Pencil) – viz níže.
 - Výsledky: body po dovednostech a oblastech ve srovnání s průměrem uchazečů o 4letá gymnázia na stejných úlohách,
   odhad bodů z 50 a srovnání s hranicemi přijetí (orientační). U simulace i přehled, jak padl čas.
 - Průběh je uložen jen v tomto prohlížeči na tomto zařízení – pro zálohu/přenos použijte Pro rodiče → Export / Import.
@@ -52,3 +52,22 @@ Zdroj úloh a klíčů: Cermat (prijimacky.cermat.gov.cz), statistiky úspěšno
 - Složka pasti/ musí zůstat vedle index.html (načítá se, až když je potřeba).
 - Zdroj: prijimackynaskolu.cz/pasti-a-tahaky – autor původních materiálů zdenekmach, web Patrick Zandl a Hlídač státu, licence CC BY-NC 4.0
   (https://creativecommons.org/licenses/by-nc/4.0/deed.cs). Použito jen pro osobní nekomerční procvičování.
+
+--- Verze 1.6 ---
+- Rýsování přímo v aplikaci: u konstrukčních úloh (narýsuj, sestroj…) je rýsovací plocha přímo na obrázku ze zadání.
+  Na iPadu prstem nebo Apple Pencilem, na počítači myší. Nástroje:
+  ✏️ Tužka (volná čára) · 📏 Pravítko (úsečka nebo přímka, ukazuje délku v cm, zaokrouhluje na milimetry) ·
+  🧭 Kružítko (prst do středu a táhnout na poloměr, nebo ťuknout střed a pak bod; „oblouk“ = po nastavení poloměru táhni kolem středu;
+     poloměr jde napsat v cm nebo „🔒 podržet“ stejný poloměr) · ✕ Bod (s písmenem, přichytí se k průsečíku) · 🧽 Guma ·
+  ↶ Zpět / ↷ Znovu · 🗑️ Smazat vše · − + ⤢ přiblížení · ⛶ Celá obrazovka (v ní tlačítko 📄 Zadání).
+  Barva tužka / propiska (jako u přijímaček: rýsuj tužkou, pak obtáhni propiskou).
+  Konce čar, středy a body se samy přichytí k průsečíkům a bodům, které už jsou narýsované (k čarám vytištěným v obrázku zatím ne).
+  Měřítko odpovídá zadání Cermatu: 1 cm v aplikaci = 1 cm na papíře.
+- Na iPadu: když jednou použiješ Apple Pencil, prst už nekreslí, jen posouvá papír (dlaň tak nic nepokazí). Dvěma prsty přibližuješ.
+- Volba „📝 Rýsuji na papíře“ zůstává – pak rýsuj na papír jako dřív. Poznámku můžeš napsat do políčka pod plochou.
+- Nákres se ukládá sám v zařízení (přežije zavření prohlížeče) a po přihlášení i do cloudu – Anna ho uvidí.
+- Během diagnostiky a ostré simulace se klíč ani řešení neukazují. Po dokončení je nákres v „Hodnocení rodičem“ hned vedle
+  oficiálního klíče Cermatu; rodič (nebo Anna) dá body podle rámečku „Jak bodovat“.
+- Rozdělaná diagnostika pokračuje na stejné úloze. Na úvodní stránce je připomínka „Narýsovat je teď“ pro konstrukční úlohy,
+  které jsi předtím přeskočila bez nákresu.
+- Nákresy nejsou v souboru z Pro rodiče → Export (jsou v cloudu a v prohlížeči).
