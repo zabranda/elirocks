@@ -253,6 +253,44 @@ header.top nav button:focus-visible{outline:3px solid #fde68a;outline-offset:2px
 .p12-form textarea:focus{outline:none;border-color:var(--pri,#2563eb);box-shadow:0 0 0 2px rgba(37,99,235,.15)}
 .p12-hero{border-left:4px solid var(--pri,#2563eb)}.p12-hide{display:none!important}
 @media (max-width:600px){.p12-msg{max-width:92%}.p12-msgs{max-height:52vh}.p12-form{flex-direction:column;align-items:stretch}.p12-form .btn{width:100%}}
+
+/* ===== Phase 13 (1.11.0): indikátor přihlášení + osobní dashboard ===== */
+.p13-auth{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.32);border-radius:999px;padding:3px 4px 3px 10px;color:#fff;flex:0 0 auto;max-width:100%}
+.p13-dot{width:9px;height:9px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 2px rgba(74,222,128,.35);flex:0 0 auto}
+.p13-user{background:none;border:0;color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer;padding:3px 4px;border-radius:8px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p13-user:hover{background:rgba(255,255,255,.16)}
+.p13-out{background:rgba(15,23,42,.24);color:#fff;border:0;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.p13-out:hover{background:rgba(15,23,42,.42)}
+.p13-head{margin-bottom:14px}
+.p13-head h2{margin:0 0 4px;font-size:24px}
+.p13-nba{border-left:5px solid var(--pri);background:linear-gradient(135deg,#ffffff 0%,#f5f7ff 100%)}
+.p13-tag{display:inline-block;background:var(--pri2);color:var(--pri);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:3px 10px;border-radius:999px;margin-bottom:8px}
+.p13-nba h3{margin:0 0 6px;font-size:20px}
+.p13-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.p13-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.p13-kpi{margin-bottom:0;display:flex;flex-direction:column;gap:6px}
+.p13-kpi-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}
+.p13-val{font-size:26px;font-weight:800;line-height:1.15;color:var(--ink)}
+.p13-sub{font-size:14px;color:var(--mut);line-height:1.4}
+.p13-kpi-ft{margin-top:auto;padding-top:6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.p13-kpi-ft .btn{padding:7px 12px;font-size:14px;margin:0}
+.p13-an{border-left:4px solid var(--pri)}
+.p13-an-body{white-space:pre-wrap;font-size:15px;line-height:1.5;color:var(--ink);background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0 10px}
+.p13-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.p13-link{margin-bottom:0;display:flex;flex-direction:column;gap:6px;padding:14px}
+.p13-link h3{margin:0;font-size:16px}
+.p13-link p{margin:0;font-size:14px;color:var(--mut)}
+.p13-link .p13-kpi-ft{padding-top:8px}
+@media (max-width:640px){
+  .p13-kpis{grid-template-columns:1fr}
+  .p13-head h2{font-size:21px}
+  .p13-val{font-size:23px}
+}
+@media (max-width:600px){
+  .p13-auth{margin-left:auto;padding:2px 3px 2px 8px;gap:4px}
+  .p13-user{max-width:138px;font-size:13px}
+  .p13-out{font-size:12px;padding:4px 8px}
+}
 @media print{header.top,.noprint,.btn{display:none!important} body{background:#fff;font-size:12px} .card{box-shadow:none;border:1px solid #ddd;break-inside:avoid} main{max-width:none} .task-img{max-width:60%}}
 </style>
 </head>
@@ -286,7 +324,7 @@ const P11_UID=(function(){ try{ const u=localStorage.getItem(P11_CUR); return u&
 const P11_SFX=P11_UID?':'+P11_UID:'';
 const STORE_KEY='cermat-diag-v1'+P11_SFX;
 const SUBJ={M:'Matematika',CJ:'Čeština'};
-const APP_VER='1.10.0', MAIL_TO='analyticka@agentmail.to', MAIL_LIMIT=1800;
+const APP_VER='1.11.0', MAIL_TO='analyticka@agentmail.to', MAIL_LIMIT=1800;
 const ITEMS={}; DATA.items.forEach(it=>ITEMS[it.id]=it);
 const TRI={}; const EXPL={}; let TR_WARN=[]; let TR_META={updated:'',note:'',loaded:false,count:0,expl:[]};
 function IT(att,id){ return (att&&att.snap&&att.snap[id])||ITEMS[id]||TRI[id]; }
@@ -414,7 +452,7 @@ function vHome(){
     else { h+=`<button class="btn" onclick="startFull('${s}')">${att?'Začít znovu (nový pokus)':'Začít test'}</button>${att?`<button class="btn sec" onclick="go('results','${att.id}')">Poslední výsledky</button>`:''}`; }
     h+=`</div>`;
   });
-  h+=`<div class="card"><h3>🎯 Mini test podle témat</h3><p class="mut small">Krátký test (5–15 úloh) jen z vybraných oblastí – ideální na procvičení slabých míst.</p><button class="btn sec" onclick="go('mini')">Vybrat témata</button></div>
+  h+=`<div class="card"><h3>🎯 Mini test podle témat</h3><p class="mut small">Krátký test jen z vybraných oblastí – matematika 20 min (5 úloh), čeština 5–15 úloh.</p><button class="btn sec" onclick="go('mini')">Vybrat témata</button></div>
   <div class="card"><h3>⏱️ Ostrá simulace</h3><p class="mut small">Celý test jako u přijímaček: 70 min matematika nebo 60 min čeština, odpočet tří průchodů, označování úloh. Nejdřív si přečti strategii.</p><button class="btn sec" onclick="go('sim')">Spustit simulaci</button> <button class="btn ghost" onclick="go('strategie')">Jak na test</button> <button class="btn ghost" onclick="go('arch')">Jak neztratit body na archu</button></div>
   <div class="card"><h3>📈 Můj pokrok</h3><p class="mut small">Co ti jde, co trénovat a na kolik bodů teď asi máš – z diagnostiky, mini testů i simulací.</p><button class="btn sec" onclick="go('pokrok')">Zobrazit pokrok</button></div>
   <div class="card"><h3>⚠️ Pasti a 📒 tahák</h3><p class="mut small">Matematika: 12 pastí z ostrých testů Cermatu a tahák vzorců na rychlé opakování. Dobré přečíst před cvičným testem, ne uprostřed něj.</p><button class="btn sec" onclick="go('pasti')">Pasti</button> <button class="btn sec" onclick="go('tahak')">Tahák</button></div></div>`;
@@ -595,13 +633,17 @@ function vResults(id){
 function fmt1(x){ return Math.round(x*10)/10; }
 // ---------- mini ----------
 function vMini(pre){
-  let h=`<div class="card"><h2>🎯 Mini test</h2><p class="mut">Vyber předmět, témata a počet úloh. Přednostně se vyberou úlohy, které jsi ještě ${GV('neřešil')} nebo je ${GV('měl')} špatně.</p>
-  <div class="ansrow"><span class="lab">Předmět</span>${['M','CJ'].map(s=>`<button class="choice ${(pre&&pre.subj||'M')===s?'sel':''}" onclick="go('mini',{subj:'${s}'})">${SUBJ[s]}</button>`).join('')}</div>`;
   const subj=(pre&&pre.subj)||'M'; const sel=new Set((pre&&pre.skills)||[]);
+  const mHint=subj==='M'?' Matematický mini test je nastavený na <b>20 min (5 úloh)</b>.':' Doporučený mini test z češtiny má 10 úloh (cca 20 min).';
+  let h=`<div class="card"><h2>🎯 Mini test</h2><p class="mut">Vyber předmět, témata a počet úloh. Přednostně se vyberou úlohy, které jsi ještě ${GV('neřešil')} nebo je ${GV('měl')} špatně.${mHint}</p>
+  <div class="ansrow"><span class="lab">Předmět</span>${['M','CJ'].map(s=>`<button class="choice ${subj===s?'sel':''}" onclick="go('mini',{subj:'${s}'})">${SUBJ[s]}</button>`).join('')}</div>`;
   h+=`<div id="skl">`; Object.values(SK).filter(s=>s.subj===subj).forEach(s=>{ const n=DATA.items.filter(i=>i.skill===s.id).length; if(!n) return;
     h+=`<label class="chk"><input type="checkbox" value="${s.id}" ${sel.has(s.id)?'checked':''}><span>${esc(s.name)} <span class="small mut">(${n} úloh)</span></span></label>`; });
-  h+=`</div><div class="ansrow"><span class="lab">Počet</span><select id="mcount"><option>5</option><option selected>10</option><option>15</option></select></div>
-  <button class="btn" onclick="startMini('${subj}')">Spustit mini test</button></div>`;
+  const opts=subj==='M'
+    ?'<option value="4">4 úlohy (~15 min)</option><option value="5" selected>5 úloh (20 min)</option><option value="6">6 úloh (~25 min)</option>'
+    :'<option value="5">5 úloh (~10 min)</option><option value="10" selected>10 úloh (~20 min)</option><option value="15">15 úloh (~30 min)</option>';
+  h+=`</div><div class="ansrow"><span class="lab">Počet</span><select id="mcount">${opts}</select></div>
+  <button class="btn" onclick="startMini('${subj}')">Spustit mini test${subj==='M'?' (20 min)':''}</button></div>`;
   app().innerHTML=h;
 }
 function seenStats(){ const st={}; Object.values(S.attempts).forEach(a=>a.items.forEach(id=>{ const x=a.answers[id]; if(x&&x.done&&!x.skipped){ const itx=IT(a,id); if(!itx) return; const r=scoreItem(itx,a); const o=st[id]||(st[id]={n:0,ok:0}); o.n++; if(r.max&&r.got>=r.max) o.ok++; } })); return st; }
@@ -1879,7 +1921,7 @@ function pkTodo(rowsAll){
     .filter(r=>r.pr>0).sort((a,b)=>b.pr-a.pr).slice(0,8);
 }
 function startMiniSkill(subj,skill,n){
-  n=n||8; const latest=pkLatest(); const st=seenStats();
+  n=n||(subj==='M'?5:8); const latest=pkLatest(); const st=seenStats();
   const pool=DATA.items.filter(i=>i.subj===subj&&i.skill===skill);
   if(!pool.length){ alert('K této dovednosti zatím nemám úlohy z Cermatu. Zkus Trénink.'); return; }
   const rank=i=>{ const l=latest[i.id]; if(l&&!l.full) return 0; if(!st[i.id]) return 1; return 2; };
@@ -2772,8 +2814,9 @@ function p9OtherEst(subj){ // odhad druhého předmětu z modelu pokroku (jen kd
 function p9CutHTML(tot){ return (CUT.length?'':p11NoCut())+CUT.map(c=>{ const st=tot>=c.hi?'p-ok':tot>=c.lo?'p-warn':'p-bad'; const t=tot>=c.hi?'nad hranicí':tot>=c.lo?'v pásmu hranice':'pod hranicí'; const d=tot>=c.lo?null:Math.ceil(c.lo-tot); return '<div class="small"><span class="pill '+st+'">'+t+'</span> '+esc(c.name)+' ('+c.lo+(c.hi!==c.lo?'–'+c.hi:'')+')'+(d?' · chybí '+d+' b.':'')+'</div>'; }).join(''); }
 function p9PracticeBtn(x){
   const it=x.it; const sk=it.skill;
-  if(sk&&SK[sk]&&DATA.items.some(i=>i.skill===sk)) return '<button class="btn sec noprint" onclick="startMiniSkill(\''+it.subj+'\',\''+sk+'\',6)">🎯 Procvičit</button>';
-  if(it.source&&ITEMS[it.source]&&ITEMS[it.source].skill) return '<button class="btn sec noprint" onclick="startMiniSkill(\''+it.subj+'\',\''+ITEMS[it.source].skill+'\',6)">🎯 Procvičit</button>';
+  const mn=it.subj==='M'?5:6;
+  if(sk&&SK[sk]&&DATA.items.some(i=>i.skill===sk)) return '<button class="btn sec noprint" onclick="startMiniSkill(\''+it.subj+'\',\''+sk+'\','+mn+')">🎯 Procvičit'+(it.subj==='M'?' (20 min)':'')+'</button>';
+  if(it.source&&ITEMS[it.source]&&ITEMS[it.source].skill) return '<button class="btn sec noprint" onclick="startMiniSkill(\''+it.subj+'\',\''+ITEMS[it.source].skill+'\','+mn+')">🎯 Procvičit'+(it.subj==='M'?' (20 min)':'')+'</button>';
   return '<button class="btn sec noprint" onclick="go(\'train\')">🏋️ Trénink</button>';
 }
 function p9ItemLabel(it){ if(it.train) return esc(it.title||it.id)+(it.source&&ITEMS[it.source]?' <span class="small mut">(podobná: '+esc(srcLabel(it.source))+')</span>':''); return 'Úloha '+it.task+' · JPZ '+it.year+' '+it.term; }
@@ -2967,14 +3010,14 @@ function p9WeekPlan(ws){
   if(!p9AnyFinished()||diagOpen.length){
     // nejdřív dokončit diagnostiku
     diagOpen.forEach((s,i)=>blocks.push(mkDiag(s,i===0?1:3)));
-    if(blocks.length<3&&p9AnyFinished()){ const W=p9Weak(3); W.slice(0,3-blocks.length).forEach((r,i)=>blocks.push({day:i===0?5:6,kind:'skill',subj:r.subj,skill:r.id,title:'Mini test: '+r.name,min:25})); }
+    if(blocks.length<3&&p9AnyFinished()){ const W=p9Weak(3); W.slice(0,3-blocks.length).forEach((r,i)=>blocks.push({day:i===0?5:6,kind:'skill',subj:r.subj,skill:r.id,title:'Mini test: '+r.name,min:r.subj==='M'?20:25})); }
     if(blocks.length<3&&!p9AnyFinished()) blocks.push({day:5,kind:'read',title:'Přečíst strategii „Jak na test“ a projít Pasti',min:20,route:'strategie'});
   } else if(ph===1){
-    const W=p9Weak(3); [1,3,5].forEach((d,i)=>{ const r=W[i%Math.max(1,W.length)]; if(r) blocks.push({day:d,kind:'skill',subj:r.subj,skill:r.id,title:'Mini test: '+r.name+' ('+SUBJ[r.subj]+')',min:25}); else blocks.push({day:d,kind:'train',subj:i%2?'CJ':'M',title:'Můj trénink',min:25}); });
+    const W=p9Weak(3); [1,3,5].forEach((d,i)=>{ const r=W[i%Math.max(1,W.length)]; if(r) blocks.push({day:d,kind:'skill',subj:r.subj,skill:r.id,title:'Mini test: '+r.name+' ('+SUBJ[r.subj]+')',min:r.subj==='M'?20:25}); else blocks.push({day:d,kind:'train',subj:i%2?'CJ':'M',title:'Můj trénink',min:20}); });
   } else if(ph===2){
     const W=p9Weak(4);
     const W6=p9Weak(8); const m=W6.filter(r=>r.subj==='M'), c=W6.filter(r=>r.subj==='CJ');
-    blocks.push({day:1,kind:'mixed',subj:'M',skills:(m.length?m:W).slice(0,3).map(r=>r.id),title:'Smíšený mini test – matematika ('+(m.length?m:W).slice(0,3).map(r=>r.name).join(', ')+')',min:25});
+    blocks.push({day:1,kind:'mixed',subj:'M',skills:(m.length?m:W).slice(0,3).map(r=>r.id),title:'Smíšený mini test – matematika ('+(m.length?m:W).slice(0,3).map(r=>r.name).join(', ')+')',min:20});
     blocks.push({day:3,kind:'mixed',subj:'CJ',skills:(c.length?c:W).slice(0,3).map(r=>r.id),title:'Smíšený mini test – čeština ('+(c.length?c:W).slice(0,3).map(r=>r.name).join(', ')+')',min:25});
     blocks.push({day:5,kind:'review',title:'Rozbor chyb z tohoto týdne + Pasti a Tahák',min:20});
   } else {
@@ -2982,8 +3025,8 @@ function p9WeekPlan(ws){
     const base=p9WeekStart(p9D('2027-03-01')); const wi=Math.round((ws-base)/(7*86400000));
     if(wi%2===0&&ws<p9D('2027-04-12')){ const s=(wi/2)%2===0?'M':'CJ'; blocks.push({day:5,kind:'sim',subj:s,title:'Ostrá simulace – '+SUBJ[s]+' ('+(s==='M'?'70':'60')+' min)',min:s==='M'?80:70});
       blocks.push({day:6,kind:'review',title:'Rozbor simulace: snadné body napřed, chyby, čas',min:25});
-      const W=p9Weak(1)[0]; blocks.push(W?{day:2,kind:'skill',subj:W.subj,skill:W.id,title:'Mini test: '+W.name,min:25}:{day:2,kind:'train',subj:s,title:'Můj trénink',min:25});
-    } else { const W=p9Weak(2); [1,3].forEach((d,i)=>{ const r=W[i]; blocks.push(r?{day:d,kind:'skill',subj:r.subj,skill:r.id,title:'Mini test: '+r.name+' ('+SUBJ[r.subj]+')',min:25}:{day:d,kind:'train',subj:i?'CJ':'M',title:'Můj trénink',min:25}); });
+      const W=p9Weak(1)[0]; blocks.push(W?{day:2,kind:'skill',subj:W.subj,skill:W.id,title:'Mini test: '+W.name,min:W.subj==='M'?20:25}:{day:2,kind:'train',subj:s,title:'Můj trénink',min:20});
+    } else { const W=p9Weak(2); [1,3].forEach((d,i)=>{ const r=W[i]; blocks.push(r?{day:d,kind:'skill',subj:r.subj,skill:r.id,title:'Mini test: '+r.name+' ('+SUBJ[r.subj]+')',min:r.subj==='M'?20:25}:{day:d,kind:'train',subj:i?'CJ':'M',title:'Můj trénink',min:20}); });
       blocks.push({day:5,kind:'review',title:'Rozbor chyb + zopakovat strategii tří průchodů',min:20}); }
   }
   blocks.sort((x,y)=>x.day-y.day);
@@ -3003,7 +3046,7 @@ function p9AutoDone(b,ws){
 function p9StartMixed(subj,sk){
   sk=(sk||[]).filter(x=>DATA.items.some(i=>i.skill===x));
   if(!sk.length){ go('mini',{subj}); return; }
-  const n=8, st=seenStats(); let pool=DATA.items.filter(i=>sk.includes(i.skill));
+  const n=subj==='M'?5:8, st=seenStats(); let pool=DATA.items.filter(i=>sk.includes(i.skill));
   pool.forEach(i=>i._r=Math.random()); pool.sort((a,b)=>{ const pa=st[a.id]?(st[a.id].ok?2:1):0, pb=st[b.id]?(st[b.id].ok?2:1):0; return (pa===1?-1:pa)-(pb===1?-1:pb)||a._r-b._r; });
   const by={}; pool.forEach(i=>(by[i.skill]||(by[i.skill]=[])).push(i)); const out=[]; let added=true;
   while(out.length<n&&added){ added=false; sk.forEach(s=>{ if(out.length<n&&by[s]&&by[s].length){ out.push(by[s].shift().id); added=true; } }); }
@@ -3012,7 +3055,7 @@ function p9StartMixed(subj,sk){
 function p9Launch(k){
   const ws=p9WeekStart(p9Now()); const P=p9WeekPlan(ws); const b=P.blocks.find(x=>x.key===k); if(!b) return;
   if(b.kind==='diag'){ if(b.done){ go('results',S.active[b.subj]); return; } if(b.act!==false&&p9DiagState()[b.subj].act){ resume(p9DiagState()[b.subj].act.id); return; } startFull(b.subj); return; }
-  if(b.kind==='skill'){ startMiniSkill(b.subj,b.skill,6); return; }
+  if(b.kind==='skill'){ startMiniSkill(b.subj,b.skill,b.subj==='M'?5:6); return; }
   if(b.kind==='mixed'){ p9StartMixed(b.subj,b.skills||[]); return; }
   if(b.kind==='sim'){ askStartSim(b.subj); return; }
   if(b.kind==='train'){ go('train'); return; }
@@ -3403,7 +3446,7 @@ async function p10test(){
   const savedMEM=MEM, savedS=P10S;
   try{
     MEM=emptyStore(); S=MEM; SIM_SHIFT=0; P10DEMO=true; P10S={limit:60,types:['G4']}; P10TT=null; P10_FROM=null;
-    T('verze 1.10.0',APP_VER==='1.10.0');
+    T('verze 1.11.0',APP_VER==='1.11.0');
     const nav=document.querySelector('header.top nav');
     T('každá záložka má data-route',[...nav.querySelectorAll('button')].every(b=>b.dataset.route));
     for(const r of ['home','pokrok','plan','strategie','arch','pasti','tahak','sim','train','results','history','parent']){ go(r); const act=[...nav.querySelectorAll('button.is-active')];
@@ -4097,7 +4140,7 @@ function p12test(){
   const out=[]; const T=(n,c)=>out.push((c?'PASS ':'FAIL ')+n);
   const savedU=SYNC.user, savedP=PROFILE, savedOK=P11_PROF_OK, savedM=P12_MSGS, savedR=ROUTE;
   try{
-    T('verze 1.10.0',APP_VER==='1.10.0');
+    T('verze 1.11.0',APP_VER==='1.11.0');
     SYNC.user=null; PROFILE=null; P11_PROF_OK=false; P12_MSGS=null;
     go('home');
     const nav=document.querySelector('header.top nav');
@@ -4131,6 +4174,358 @@ function p12test(){
   p12StopPoll(); SYNC.user=savedU; PROFILE=savedP; P11_PROF_OK=savedOK; P12_MSGS=savedM; ROUTE=savedR; p12UpdateNav();
   return out;
 }
+
+/* ===== Phase 13 (1.11.0): indikátor přihlášení + osobní dashboard + 20min mini test M ===== */
+function p13AuthVerb(){
+  const g=PROFILE&&PROFILE.gender;
+  return g==='f'?'Přihlášena':g==='m'?'Přihlášen':'Přihlášen/a';
+}
+
+function p13AuthName(){
+  return (PROFILE&&PROFILE.display_name)||(SYNC&&SYNC.user&&SYNC.user.email)||'účet';
+}
+
+function p13EnsureAuthBadge(){
+  const hdr=document.querySelector('header.top'); if(!hdr) return null;
+  let box=document.getElementById('p13auth');
+  if(!box){
+    box=document.createElement('div');
+    box.id='p13auth';
+    box.className='p13-auth p12-hide';
+    box.innerHTML='<span class="p13-dot" aria-hidden="true"></span>'
+      +'<button type="button" class="p13-user" id="p13user" onclick="go(\'profil\')" title="Otevřít profil"></button>'
+      +'<button type="button" class="p13-out" id="p13out" onclick="doLogout()" title="Odhlásit se">Odhlásit</button>';
+    const nav=hdr.querySelector('nav');
+    if(nav) hdr.insertBefore(box,nav); else hdr.appendChild(box);
+  }
+  return box;
+}
+
+function p13UpdateAuthBadge(){
+  const box=p13EnsureAuthBadge(); if(!box) return;
+  const authed=p12IsAuthed();
+  box.classList.toggle('p12-hide',!authed);
+  if(authed){
+    const u=document.getElementById('p13user');
+    if(u){
+      const label=p13AuthVerb()+': '+p13AuthName();
+      u.textContent=label;
+      u.setAttribute('aria-label',label+' – otevřít profil');
+    }
+  }
+}
+
+function p13Countdown(now){
+  const d=now?new Date(now):new Date();
+  const today=new Date(d.getFullYear(),d.getMonth(),d.getDate());
+  const exam=new Date(2027,3,12); // 12. 4. 2027
+  const days=Math.max(0,Math.round((exam.getTime()-today.getTime())/86400000));
+  const weeks=Math.round(days/7);
+  const dWord=days===1?'den':(days>=2&&days<=4?'dny':'dní');
+  const wWord=weeks===1?'týden':(weeks>=2&&weeks<=4?'týdny':'týdnů');
+  return {days,weeks,dWord,wWord};
+}
+
+function p13TrainingStats(){
+  const st=seenStats();
+  const ids=Object.keys(TRI);
+  let done=0;
+  ids.forEach(id=>{ if(st[id]&&st[id].ok) done++; });
+  return {total:ids.length,done,todo:Math.max(0,ids.length-done)};
+}
+
+function p13LatestFinished(){
+  const fin=Object.values(S.attempts||{}).filter(a=>a&&a.finished).sort((a,b)=>b.finished-a.finished);
+  return fin.length?fin[0]:null;
+}
+
+function p13LatestUnfinished(){
+  const open=Object.values(S.attempts||{}).filter(a=>a&&!a.finished).sort((a,b)=>{
+    const ta=Math.max(a.started||0,...Object.values(a.answers||{}).map(x=>(x&&x.at)||0));
+    const tb=Math.max(b.started||0,...Object.values(b.answers||{}).map(x=>(x&&x.at)||0));
+    return tb-ta;
+  });
+  return open.length?open[0]:null;
+}
+
+function p13ComputeNBA(){
+  const open=p13LatestUnfinished();
+  const tr=p13TrainingStats();
+  const fin=p13LatestFinished();
+  const an=(Array.isArray(P11_AN)&&P11_AN.length)?P11_AN[0]:null;
+  const anTs=an&&an.created_at?Date.parse(an.created_at):0;
+  const sec=[];
+  let primary;
+
+  if(open){
+    const done=open.items.filter(id=>open.answers[id]&&open.answers[id].done).length;
+    const total=open.items.length;
+    const kind=open.type==='full'?'diagnostiku':open.type==='mini'?'mini test':open.type==='trenink'?'trénink':'simulaci';
+    primary={
+      kind:'resume',
+      title:'Dokonči rozpracovanou '+kind+' ('+SUBJ[open.subj]+')',
+      desc:'Máš hotovo <b>'+done+' z '+total+'</b> úloh. Pokračuj přesně tam, kde jsi '+GV('přestal')+'.',
+      cta:'Pokračovat v testu',
+      onclick:"resume('"+esc(open.id)+"')"
+    };
+  } else if(tr.todo>0){
+    const tip=tr.todo>=4?'zkus dnes alespoň 3–4 úlohy':'dáš je za chvilku';
+    primary={
+      kind:'train',
+      title:'Pusť se do osobního tréninku od Anny',
+      desc:'Máš připravených <b>'+tr.todo+'</b> '+(tr.todo===1?'úlohu':tr.todo<5?'úlohy':'úloh')+' na míru (hotovo '+tr.done+' z '+tr.total+') – '+tip+'.',
+      cta:'Otevřít trénink ('+tr.todo+')',
+      onclick:"go('train')"
+    };
+  } else if(an&&(!fin||anTs>(fin.finished||0))){
+    primary={
+      kind:'analysis',
+      title:'Přečti si nejnovější rozbor od Anny',
+      desc:'Anna ti připravila čerstvé shrnutí toho, co ti jde a kde nejrychleji získáš další body. Pak si dej krátký 20minutový mini test z matematiky.',
+      cta:'Otevřít rozbor od Anny',
+      onclick:"go('rozbory')"
+    };
+  } else if(!fin){
+    primary={
+      kind:'diag',
+      title:'Začni diagnostikou z matematiky',
+      desc:'Zjistíme, v čem jsi '+GA('siln')+' a kde se vyplatí trénovat nejdřív. Můžeš ji dělat po částech, postup se průběžně ukládá.',
+      cta:'Začít diagnostiku (Matematika)',
+      onclick:"startFull('M')"
+    };
+  } else {
+    primary={
+      kind:'mini',
+      title:'Dej si krátký 20minutový mini test z matematiky',
+      desc:'5 vybraných úloh na cca 20 minut s okamžitou kontrolou a vysvětlením krok za krokem.',
+      cta:'Mini test z matematiky (20 min)',
+      onclick:"go('mini',{subj:'M'})"
+    };
+  }
+
+  if(an&&primary.kind!=='analysis') sec.push({label:'📝 Přečíst rozbor od Anny',onclick:"go('rozbory')"});
+  if(primary.kind!=='mini') sec.push({label:'🎯 Mini test M (20 min)',onclick:"go('mini',{subj:'M'})"});
+  sec.push({label:'💬 Napsat Anně do chatu',onclick:"go('chat')"});
+  return {primary,secondary:sec.slice(0,2)};
+}
+
+function vDashboard(){
+  const voc=VOC();
+  const cd=p13Countdown();
+  const nba=p13ComputeNBA();
+  const tr=p13TrainingStats();
+  const fin=p13LatestFinished();
+  const pendList=Object.values(S.attempts||{}).filter(a=>a&&a.finished&&summarize(a).pend>0).sort((a,b)=>b.finished-a.finished);
+  const an=(Array.isArray(P11_AN)&&P11_AN.length)?P11_AN[0]:null;
+
+  let h='<div class="p13-head"><h2>Ahoj'+(voc?' '+esc(voc):'')+'! 👋</h2>'
+    +'<p class="mut small" style="margin:0">Tady máš přehled, jak na tom jsi a co je teď nejlepší další krok.</p></div>';
+
+  h+='<div class="card p13-nba" id="p13nba">'
+    +'<span class="p13-tag">🎯 Co je fajn udělat teď</span>'
+    +'<h3>'+esc(nba.primary.title)+'</h3>'
+    +'<p style="margin:0">'+nba.primary.desc+'</p>'
+    +'<div class="p13-actions">'
+      +'<button class="btn" onclick="'+nba.primary.onclick+'">'+esc(nba.primary.cta)+'</button>'
+      +nba.secondary.map(x=>'<button class="btn sec" onclick="'+x.onclick+'">'+esc(x.label)+'</button>').join('')
+    +'</div></div>';
+
+  h+='<div class="p13-kpis">';
+
+  h+='<div class="card p13-kpi" id="p13kpi-exam">'
+    +'<div class="p13-kpi-top"><span>⏳ Čas do přijímaček</span></div>'
+    +'<div class="p13-val">'+cd.days+' '+cd.dWord+'</div>'
+    +'<div class="p13-sub">cca '+cd.weeks+' '+cd.wWord+' · řádné termíny <b>12.–13. 4. 2027</b></div>'
+    +'<div class="p13-kpi-ft"><button class="btn ghost" onclick="go(\'plan\')">📅 Plán do dubna</button></div>'
+    +'</div>';
+
+  h+='<div class="card p13-kpi" id="p13kpi-last"><div class="p13-kpi-top"><span>📊 Poslední výsledek</span></div>';
+  if(fin){
+    const sm=summarize(fin);
+    const pct=sm.max?Math.round(100*sm.got/sm.max):0;
+    const lbl=(fin.type==='full'?'Diagnostika':typeLabel(fin))+' · '+SUBJ[fin.subj];
+    h+='<div class="p13-val">'+fmt1(sm.got)+' / '+sm.max+' b. <span class="small mut" style="font-weight:600">('+pct+' %)</span></div>'
+      +'<div class="p13-sub">'+esc(lbl)+' · '+fmtDate(fin.finished)+'</div>'
+      +(sm.pend>0?'<div><span class="pill p-warn">⏳ '+sm.pend+' b. čeká na hodnocení rodičem</span></div>':'')
+      +'<div class="p13-kpi-ft">'
+        +'<button class="btn sec" onclick="go(\'results\',\''+esc(fin.id)+'\')">Detail výsledku</button>'
+        +(an?'<button class="btn ghost" onclick="go(\'rozbory\')">Rozbor od Anny</button>':'')
+      +'</div>';
+  } else {
+    h+='<div class="p13-val" style="font-size:20px">Zatím žádný dokončený test</div>'
+      +'<div class="p13-sub">Jakmile dokončíš diagnostiku nebo mini test, uvidíš tady skóre i doporučení.</div>'
+      +'<div class="p13-kpi-ft"><button class="btn sec" onclick="startFull(\'M\')">Začít diagnostiku (M)</button></div>';
+  }
+  h+='</div>';
+
+  const trPct=tr.total?Math.round(100*tr.done/tr.total):0;
+  h+='<div class="card p13-kpi" id="p13kpi-train">'
+    +'<div class="p13-kpi-top"><span>🎯 Osobní trénink</span></div>'
+    +'<div class="p13-val">'+tr.done+' / '+tr.total+' <span class="small mut" style="font-weight:600">úloh hotovo</span></div>'
+    +(tr.total?'<div class="bar"><i style="width:'+trPct+'%"></i></div>':'')
+    +'<div class="p13-sub">'+(tr.total?(tr.todo>0?'Zbývá procvičit '+tr.todo+' úloh na míru od Anny.':'Skvělá práce – celý trénink máš splněný!'):'Zatím bez úloh na míru – Anna ti je připraví po diagnostice.')+'</div>'
+    +'<div class="p13-kpi-ft"><button class="btn sec" onclick="go(\'train\')">Otevřít trénink</button></div>'
+    +'</div>';
+
+  const msgs=Array.isArray(P12_MSGS)?P12_MSGS:null;
+  const lastMsg=msgs&&msgs.length?msgs[msgs.length-1]:null;
+  const preview=lastMsg?String(lastMsg.body||'').replace(/\s+/g,' ').trim():'';
+  h+='<div class="card p13-kpi" id="p13kpi-chat">'
+    +'<div class="p13-kpi-top"><span>💬 Chat s Annou</span></div>'
+    +'<div class="p13-val" style="font-size:20px">'+(msgs&&msgs.length?(msgs.length+' '+(msgs.length===1?'zpráva':msgs.length<5?'zprávy':'zpráv')):'Zeptej se Anny')+'</div>'
+    +'<div class="p13-sub">'+(preview?esc(preview.length>90?preview.slice(0,87)+'…':preview):'Nevíš si rady s příkladem? Napiš Anně – odpovídá obvykle za 15–60 s.')+'</div>'
+    +'<div class="p13-kpi-ft"><button class="btn sec" onclick="go(\'chat\')">Otevřít chat</button></div>'
+    +'</div>';
+
+  h+='</div>';
+
+  if(pendList.length){
+    const pa=pendList[0], psm=summarize(pa);
+    h+='<div class="card note"><b>⏳ Čeká na ohodnocení rodičem:</b> '+psm.pend+' bodů za postupy a rýsování ('+SUBJ[pa.subj]+'). <button class="btn" style="margin-left:8px" onclick="go(\'review\',\''+esc(pa.id)+'\')">Ohodnotit</button></div>';
+  }
+
+  if(an){
+    const raw=String(an.summary||'').trim();
+    const short=raw.length>320?raw.slice(0,317)+'…':raw;
+    const att=an.attempt_id&&S.attempts[an.attempt_id];
+    h+='<div class="card p13-an" id="p13an">'
+      +'<div class="flex"><h3 style="margin:0">📝 Poslední rozbor od Anny</h3><span class="small mut right">'+fmtDate(Date.parse(an.created_at))+'</span></div>'
+      +'<div class="p13-an-body">'+esc(short)+'</div>'
+      +'<div class="flex"><button class="btn sec" onclick="go(\'rozbory\')">Otevřít celý rozbor</button>'
+      +(att?'<button class="btn ghost" onclick="go(\'results\',\''+esc(att.id)+'\')">Výsledky testu</button>':'')
+      +'</div></div>';
+  }
+
+  const mAtt=S.active&&S.active.M&&S.attempts[S.active.M];
+  const cAtt=S.active&&S.active.CJ&&S.attempts[S.active.CJ];
+  h+='<div class="p13-links">'
+    +'<div class="card p13-link"><h3>🎯 Mini test (20 min)</h3><p>Rychlé procvičení vybraných témat – matematika 5 úloh (20 min), čeština 5–15 úloh.</p><div class="p13-kpi-ft"><button class="btn sec" onclick="go(\'mini\',{subj:\'M\'})">Matematika (20 min)</button><button class="btn ghost" onclick="go(\'mini\',{subj:\'CJ\'})">Čeština</button></div></div>'
+    +'<div class="card p13-link"><h3>📘 Diagnostika</h3><p>Celý diagnostický test z matematiky nebo češtiny pro přesný rozbor slabých míst.</p><div class="p13-kpi-ft">'
+      +(mAtt&&!mAtt.finished?'<button class="btn" onclick="resume(\''+esc(mAtt.id)+'\')">Pokračovat M</button>':'<button class="btn sec" onclick="startFull(\'M\')">Matematika</button>')
+      +(cAtt&&!cAtt.finished?'<button class="btn" onclick="resume(\''+esc(cAtt.id)+'\')">Pokračovat ČJ</button>':'<button class="btn ghost" onclick="startFull(\'CJ\')">Čeština</button>')
+    +'</div></div>'
+    +'<div class="card p13-link"><h3>⏱️ Ostrá simulace</h3><p>Celý test jako u přijímaček: 70 min matematika nebo 60 min čeština s odpočtem.</p><div class="p13-kpi-ft"><button class="btn sec" onclick="go(\'sim\')">Vybrat simulaci</button></div></div>'
+    +'<div class="card p13-link"><h3>📈 Pokrok & 🏫 Kam se dostanu</h3><p>Vývoj bodů po tématech, plán do dubna a porovnání s hranicemi cílových škol.</p><div class="p13-kpi-ft"><button class="btn sec" onclick="go(\'pokrok\')">Můj pokrok</button><button class="btn ghost" onclick="go(\'kam\')">Kam se dostanu</button></div></div>'
+    +'<div class="card p13-link"><h3>⚠️ Pasti & 📒 Tahák</h3><p>Nejčastější chytáky Cermatu, vzorce z matematiky a strategie tří průchodů.</p><div class="p13-kpi-ft"><button class="btn ghost" onclick="go(\'pasti\')">Pasti</button><button class="btn ghost" onclick="go(\'tahak\')">Tahák</button><button class="btn ghost" onclick="go(\'strategie\')">Strategie</button></div></div>'
+    +'</div>';
+
+  app().innerHTML=h;
+}
+
+/* ---------- Phase 13 napojení ---------- */
+const _p13Home=vHome;
+vHome=function(a){
+  if(!p12IsAuthed()&&!window.__p12AllowGuestTests){ vGuestHome(); return; }
+  if(p12IsAuthed()){ vDashboard(); return; }
+  _p13Home(a);
+};
+
+const _p13UpdateNav=p12UpdateNav;
+p12UpdateNav=function(){
+  _p13UpdateNav();
+  p13UpdateAuthBadge();
+};
+
+const _p13ApplyProfile=p11ApplyProfile;
+p11ApplyProfile=function(p){
+  _p13ApplyProfile(p);
+  p13UpdateAuthBadge();
+};
+
+const _p13OnLogin=sbOnLogin;
+sbOnLogin=function(user){
+  const res=_p13OnLogin(user);
+  p13UpdateAuthBadge();
+  if(P12_MSGS===null&&typeof p12ChatLoad==='function') p12ChatLoad({quiet:true}).then(()=>{ if(ROUTE==='home') render(); }).catch(()=>{});
+  return res;
+};
+
+const _p13Run=vRun;
+vRun=function(id){
+  _p13Run(id);
+  try{
+    const att=S.attempts[id];
+    if(att&&att.type==='mini'&&att.subj==='M'){
+      const c=app()&&app().querySelector('.card .flex');
+      if(c&&!c.querySelector('.p13-m20')) c.insertAdjacentHTML('beforeend','<span class="pill p-mut p13-m20">⏱️ cca 20 min</span>');
+    }
+  }catch(e){}
+};
+
+(function(){ const _h=p6Hash;
+  p6Hash=function(h){
+    if(h==='#p13test'){ const s=document.getElementById('selftest'); s.classList.remove('hide'); let r; try{ r=p13test(); }catch(e){ r=['FAIL exception '+e.message+' '+(e.stack||'')]; } s.textContent+=r.join('\n')+'\nDONE\n'; return true; }
+    return _h(h); }; })();
+
+function p13test(){
+  const out=[]; const T=(n,c)=>out.push((c?'PASS ':'FAIL ')+n);
+  const savedU=SYNC.user, savedP=PROFILE, savedOK=P11_PROF_OK, savedM=P12_MSGS, savedAN=P11_AN, savedR=ROUTE, savedMEM=MEM;
+  try{
+    T('verze 1.11.0',APP_VER==='1.11.0');
+    SYNC.user=null; PROFILE=null; P11_PROF_OK=false; P12_MSGS=null; P11_AN=null;
+    go('home');
+    const badge=document.getElementById('p13auth');
+    T('před přihlášením je indikátor přihlášení skrytý',!!badge&&badge.classList.contains('p12-hide'));
+    T('před přihlášením je jen obecný úvod (ne dashboard)',app().innerHTML.indexOf('Vítej v elirocks')>=0&&!document.getElementById('p13nba'));
+
+    MEM=emptyStore(); S=MEM;
+    SYNC.user={id:'u-elena',email:'elena@example.test'}; P11_PROF_OK=true;
+    p11ApplyProfile({id:'u-elena',display_name:'Elena',vocative:'Elenko',gender:'f',target_schools:[],onboarded_at:'2026-12-18T10:00:00Z'});
+    P12_MSGS=[{id:'c1',user_id:'u-elena',sender:'anna',body:'Ahoj Elenko, jak jde trénink?',created_at:new Date().toISOString()}];
+    P11_AN=[{id:'an1',kind:'diag',created_at:'2026-12-19T16:51:00Z',summary:'Super začátek v matice – zlomky a grafy máš skvělé, teď zapracujeme na procentech a poměrech.'}];
+    const aFin=newAttempt('M','full',['M-2026-A-05','M-2026-A-09']);
+    aFin.answers['M-2026-A-05']={resp:{'1':'A'},done:true,time:30,at:Date.now()-2000};
+    aFin.answers['M-2026-A-09']={resp:{},done:true,time:40,at:Date.now()-1000};
+    aFin.finished=Date.now()-500;
+    go('home');
+    T('indikátor přihlášení viditelný (ženský rod)',!badge.classList.contains('p12-hide')&&document.getElementById('p13user').textContent==='Přihlášena: Elena'&&!!document.getElementById('p13out'));
+    p11ApplyProfile({id:'u-elena',display_name:'Petr',vocative:'Petře',gender:'m',target_schools:[],onboarded_at:'2026-12-18T10:00:00Z'});
+    T('indikátor přihlášení (mužský rod)',document.getElementById('p13user').textContent==='Přihlášen: Petr');
+    p11ApplyProfile({id:'u-elena',display_name:'Alex',vocative:'Alexi',gender:'n',target_schools:[],onboarded_at:'2026-12-18T10:00:00Z'});
+    T('indikátor přihlášení (neutrální rod)',document.getElementById('p13user').textContent==='Přihlášen/a: Alex');
+    p11ApplyProfile({id:'u-elena',display_name:'Elena',vocative:'Elenko',gender:'f',target_schools:[],onboarded_at:'2026-12-18T10:00:00Z'});
+    go('home');
+
+    const dh=app().innerHTML;
+    T('dashboard přivítání Ahoj Elenko!',dh.indexOf('Ahoj Elenko!')>=0);
+    T('dashboard karta Co je fajn udělat teď',!!document.getElementById('p13nba')&&dh.indexOf('Co je fajn udělat teď')>=0);
+    const cd=p13Countdown();
+    T('dashboard odpočet do 12. 4. 2027',!!document.getElementById('p13kpi-exam')&&dh.indexOf('12.–13. 4. 2027')>=0&&dh.indexOf(cd.days+' '+cd.dWord)>=0);
+    T('dashboard poslední výsledek + čeká na hodnocení rodičem',!!document.getElementById('p13kpi-last')&&dh.indexOf('čeká na hodnocení rodičem')>=0);
+    T('dashboard osobní trénink karta',!!document.getElementById('p13kpi-train')&&dh.indexOf('Osobní trénink')>=0);
+    T('dashboard chat s Annou karta s náhledem zprávy',!!document.getElementById('p13kpi-chat')&&dh.indexOf('1 zpráva')>=0&&dh.indexOf('jak jde trénink')>=0);
+    T('dashboard sekce Poslední rozbor od Anny',!!document.getElementById('p13an')&&dh.indexOf('Poslední rozbor od Anny')>=0&&dh.indexOf('procentech')>=0);
+
+    const aOpen=newAttempt('M','mini',['M-2026-A-05','M-2026-A-12']);
+    go('home');
+    T('NBA s rozpracovaným testem doporučí dokončit test',document.getElementById('p13nba').innerText.indexOf('Dokonči rozpracovanou')>=0);
+    delete S.attempts[aOpen.id];
+
+    document.getElementById('p13user').click();
+    T('klik na odznak přihlášení otevře Profil',ROUTE==='profil');
+
+    go('mini',{subj:'M'});
+    const mc=document.getElementById('mcount');
+    T('matematický mini test: výchozí počet 5 úloh + text 20 min',!!mc&&mc.value==='5'&&app().innerHTML.indexOf('20 min')>=0);
+    startMiniSkill('M','M-A1');
+    const attM=S.attempts[ARG];
+    T('startMiniSkill M výchozí max 5 úloh + štítek 20 min',!!attM&&attM.type==='mini'&&attM.items.length<=5&&!!document.querySelector('.p13-m20'));
+    const aFinC=newAttempt('CJ','full',['CJ-2026-A-01']); aFinC.answers['CJ-2026-A-01']={resp:{'1':'A'},done:true,time:20,at:Date.now()-1000}; aFinC.finished=Date.now()-400;
+    const wp=p9WeekPlan(p9WeekStart(p9D('2027-02-08')));
+    const mMix=wp.blocks.find(b=>b.kind==='mixed'&&b.subj==='M');
+    T('Plán: smíšený mini test z matematiky má 20 min',!!mMix&&mMix.min===20);
+    p9StartMixed('M',['M-A1','M-A2']);
+    const attMix=S.attempts[ARG];
+    T('p9StartMixed M vytvoří max 5 úloh (20 min)',!!attMix&&attMix.type==='mini'&&attMix.items.length<=5);
+
+    T('bez chyb ve skriptu',errors.filter(x=>String(x).indexOf('ResizeObserver')<0).length===0);
+  }catch(e){ out.push('FAIL exception '+e.message+' '+(e.stack||'')); }
+  MEM=savedMEM; if(!MEM) S=ensureS(load());
+  SYNC.user=savedU; PROFILE=savedP; P11_PROF_OK=savedOK; P12_MSGS=savedM; P11_AN=savedAN; ROUTE=savedR;
+  p12UpdateNav(); p13UpdateAuthBadge();
+  return out;
+}
+
 
 (function init(){
   const h=location.hash;
