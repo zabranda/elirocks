@@ -292,6 +292,25 @@ header.top nav button:focus-visible{outline:3px solid #fde68a;outline-offset:2px
   .p13-out{font-size:12px;padding:4px 8px}
 }
 @media print{header.top,.noprint,.btn{display:none!important} body{background:#fff;font-size:12px} .card{box-shadow:none;border:1px solid #ddd;break-inside:avoid} main{max-width:none} .task-img{max-width:60%}}
+
+/* ===== Phase 14 (1.12.0): zprávy od Anny na osobním dashboardu ===== */
+.p14-anna{border-left:5px solid #7c3aed;background:linear-gradient(135deg,#ffffff 0%,#f5f3ff 100%);margin-bottom:16px}
+.p14-anna.p14-unread{border-left-color:#d97706;box-shadow:0 0 0 2px rgba(217,119,6,.18),0 8px 24px rgba(124,58,237,.08)}
+.p14-anna-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.p14-anna h3{margin:0;font-size:20px}
+.p14-new{display:inline-block;background:#f59e0b;color:#fff;font-size:12px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;padding:3px 9px;border-radius:999px}
+.p14-msg{background:#fff;border:1px solid #e9e4ff;border-radius:12px;padding:12px 14px;margin:8px 0}
+.p14-msg.p14-latest{border-color:#c4b5fd;background:#faf8ff}
+.p14-msg.p14-unread-msg{border-color:#f59e0b;background:#fffbeb}
+.p14-msg-meta{font-size:12px;color:var(--mut);font-weight:700;margin-bottom:6px}
+.p14-msg-body{font-size:15px;line-height:1.5;color:var(--ink)}
+.p14-msg-body p{margin:0 0 8px}
+.p14-msg-body p:last-child{margin-bottom:0}
+.p14-msg-body ul,.p14-msg-body ol{margin:6px 0 8px 1.2em;padding:0}
+.p14-msg-body li{margin:3px 0}
+.p14-older{margin-top:4px}
+.p14-older summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--pri);padding:4px 0}
+.p14-fallback{font-size:15px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -324,7 +343,7 @@ const P11_UID=(function(){ try{ const u=localStorage.getItem(P11_CUR); return u&
 const P11_SFX=P11_UID?':'+P11_UID:'';
 const STORE_KEY='cermat-diag-v1'+P11_SFX;
 const SUBJ={M:'Matematika',CJ:'Čeština'};
-const APP_VER='1.11.0', MAIL_TO='analyticka@agentmail.to', MAIL_LIMIT=1800;
+const APP_VER='1.12.0', MAIL_TO='analyticka@agentmail.to', MAIL_LIMIT=1800;
 const ITEMS={}; DATA.items.forEach(it=>ITEMS[it.id]=it);
 const TRI={}; const EXPL={}; let TR_WARN=[]; let TR_META={updated:'',note:'',loaded:false,count:0,expl:[]};
 function IT(att,id){ return (att&&att.snap&&att.snap[id])||ITEMS[id]||TRI[id]; }
@@ -3446,7 +3465,7 @@ async function p10test(){
   const savedMEM=MEM, savedS=P10S;
   try{
     MEM=emptyStore(); S=MEM; SIM_SHIFT=0; P10DEMO=true; P10S={limit:60,types:['G4']}; P10TT=null; P10_FROM=null;
-    T('verze 1.11.0',APP_VER==='1.11.0');
+    T('verze 1.12.0',APP_VER==='1.12.0');
     const nav=document.querySelector('header.top nav');
     T('každá záložka má data-route',[...nav.querySelectorAll('button')].every(b=>b.dataset.route));
     for(const r of ['home','pokrok','plan','strategie','arch','pasti','tahak','sim','train','results','history','parent']){ go(r); const act=[...nav.querySelectorAll('button.is-active')];
@@ -3964,7 +3983,10 @@ function p12ChatSubscribe(){
     P12_CH=SB.channel('chat-'+uid)
       .on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_messages',filter:'user_id=eq.'+uid},payload=>{
         const row=payload&&payload.new;
-        if(row&&p12MergeMsg(row)&&ROUTE==='chat') p12PaintMessages(true);
+        if(row&&p12MergeMsg(row)){
+          if(ROUTE==='chat') p12PaintMessages(true);
+          else if(ROUTE==='home') render();
+        }
       })
       .subscribe();
   }catch(e){}
@@ -3985,6 +4007,7 @@ async function p12ChatLoad(opts){
     P12_ERR='';
     const newLast=P12_MSGS.length?P12_MSGS[P12_MSGS.length-1].id:null;
     if(ROUTE==='chat') p12PaintMessages(prevLen!==P12_MSGS.length||prevLast!==newLast);
+    else if(ROUTE==='home'&&(prevLen!==P12_MSGS.length||prevLast!==newLast)) render();
     return true;
   }catch(e){
     if(!opts.quiet){ P12_ERR='Zprávy se nepodařilo načíst. Zkontroluj připojení a zkus to znovu.'; if(ROUTE==='chat') p12PaintMessages(false); }
@@ -4026,6 +4049,7 @@ function p12Key(ev){
 
 function vChat(){
   if(!p12IsAuthed()){ vAuthGate(); return; }
+  if(typeof p14MarkSeen==='function') p14MarkSeen();
   app().innerHTML=`<div class="card p12-chat">
     <h2>💬 Chat s Annou</h2>
     <div class="p12-delay"><span>⏱️</span><span><b>Krátké zpoždění odpovědí (15–60 sekund):</b> Anna si zprávu přečte, koukne na tvoje výsledky i trénink a odepíše ti přímo sem.</span></div>
@@ -4140,7 +4164,7 @@ function p12test(){
   const out=[]; const T=(n,c)=>out.push((c?'PASS ':'FAIL ')+n);
   const savedU=SYNC.user, savedP=PROFILE, savedOK=P11_PROF_OK, savedM=P12_MSGS, savedR=ROUTE;
   try{
-    T('verze 1.11.0',APP_VER==='1.11.0');
+    T('verze 1.12.0',APP_VER==='1.12.0');
     SYNC.user=null; PROFILE=null; P11_PROF_OK=false; P12_MSGS=null;
     go('home');
     const nav=document.querySelector('header.top nav');
@@ -4321,6 +4345,8 @@ function vDashboard(){
   let h='<div class="p13-head"><h2>Ahoj'+(voc?' '+esc(voc):'')+'! 👋</h2>'
     +'<p class="mut small" style="margin:0">Tady máš přehled, jak na tom jsi a co je teď nejlepší další krok.</p></div>';
 
+  if(typeof p14AnnaCardHTML==='function') h+=p14AnnaCardHTML();
+
   h+='<div class="card p13-nba" id="p13nba">'
     +'<span class="p13-tag">🎯 Co je fajn udělat teď</span>'
     +'<h3>'+esc(nba.primary.title)+'</h3>'
@@ -4410,6 +4436,7 @@ function vDashboard(){
     +'</div>';
 
   app().innerHTML=h;
+  if(P12_MSGS===null&&p12IsAuthed()&&typeof p12ChatLoad==='function') p12ChatLoad({quiet:true});
 }
 
 /* ---------- Phase 13 napojení ---------- */
@@ -4461,7 +4488,7 @@ function p13test(){
   const out=[]; const T=(n,c)=>out.push((c?'PASS ':'FAIL ')+n);
   const savedU=SYNC.user, savedP=PROFILE, savedOK=P11_PROF_OK, savedM=P12_MSGS, savedAN=P11_AN, savedR=ROUTE, savedMEM=MEM;
   try{
-    T('verze 1.11.0',APP_VER==='1.11.0');
+    T('verze 1.12.0',APP_VER==='1.12.0');
     SYNC.user=null; PROFILE=null; P11_PROF_OK=false; P12_MSGS=null; P11_AN=null;
     go('home');
     const badge=document.getElementById('p13auth');
@@ -4526,6 +4553,220 @@ function p13test(){
   return out;
 }
 
+
+/* ===== Phase 14 (1.12.0): zprávy od Anny na osobním dashboardu ===== */
+const P14_SEEN_PREFIX='elirocks-anna-seen-v1:';
+const P14_SHOW_N=3;
+
+function p14SeenKey(){
+  const uid=SYNC&&SYNC.user&&SYNC.user.id;
+  return uid?P14_SEEN_PREFIX+uid:'';
+}
+
+function p14GetSeen(){
+  const k=p14SeenKey(); if(!k) return '';
+  try{ return localStorage.getItem(k)||''; }catch(e){ return ''; }
+}
+
+function p14MarkSeen(){
+  if(!p12IsAuthed()) return;
+  const msgs=p14OwnAnnaMsgs();
+  if(!msgs.length) return;
+  const last=msgs[msgs.length-1];
+  const stamp=last.created_at||last.id||'';
+  const k=p14SeenKey(); if(!k||!stamp) return;
+  try{ localStorage.setItem(k,stamp); }catch(e){}
+}
+
+function p14OpenChat(){
+  p14MarkSeen();
+  go('chat');
+}
+
+function p14OwnAnnaMsgs(){
+  if(!p12IsAuthed()||!Array.isArray(P12_MSGS)) return [];
+  const uid=SYNC.user.id;
+  return P12_MSGS.filter(m=>m&&m.sender==='anna'&&(!m.user_id||m.user_id===uid))
+    .slice().sort((a,b)=>(Date.parse(a.created_at)||0)-(Date.parse(b.created_at)||0));
+}
+
+function p14IsUnread(msg){
+  if(!msg) return false;
+  const seen=p14GetSeen();
+  if(!seen) return true;
+  const seenTs=Date.parse(seen);
+  const msgTs=Date.parse(msg.created_at||'');
+  if(!isNaN(seenTs)&&!isNaN(msgTs)) return msgTs>seenTs;
+  return String(msg.id||'')!==String(seen);
+}
+
+function p14FmtPrague(iso){
+  if(!iso) return '';
+  const d=new Date(iso); if(isNaN(d.getTime())) return '';
+  return d.toLocaleString('cs-CZ',{timeZone:'Europe/Prague',day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+
+function p14Inline(safe){
+  return String(safe||'')
+    .replace(/\*\*([^\n*]+)\*\*/g,'<b>$1</b>')
+    .replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g,'$1<i>$2</i>');
+}
+
+function p14FmtBody(txt){
+  const safe=esc(String(txt||''));
+  const lines=safe.split('\n');
+  let html='', inUl=false, inOl=false;
+  const closeLists=()=>{ if(inUl){ html+='</ul>'; inUl=false; } if(inOl){ html+='</ol>'; inOl=false; } };
+  lines.forEach(line=>{
+    const ul=line.match(/^\s*[-*]\s+(.+)$/);
+    const ol=line.match(/^\s*\d+\.\s+(.+)$/);
+    if(ul){
+      if(inOl){ html+='</ol>'; inOl=false; }
+      if(!inUl){ html+='<ul>'; inUl=true; }
+      html+='<li>'+p14Inline(ul[1])+'</li>';
+    } else if(ol){
+      if(inUl){ html+='</ul>'; inUl=false; }
+      if(!inOl){ html+='<ol>'; inOl=true; }
+      html+='<li>'+p14Inline(ol[1])+'</li>';
+    } else {
+      closeLists();
+      if(!line.trim()) html+='';
+      else html+='<p>'+p14Inline(line)+'</p>';
+    }
+  });
+  closeLists();
+  return html||'<p></p>';
+}
+
+function p14FallbackHTML(){
+  const voc=typeof VOC==='function'?VOC():'';
+  const hello='Ahoj'+(voc?' '+esc(voc):'')+'!';
+  const note=(typeof TR_META==='object'&&TR_META&&TR_META.note)?String(TR_META.note).trim():'';
+  if(note){
+    return '<div class="p14-fallback"><p style="margin:0 0 8px"><b>'+hello+'</b> Tady je vzkaz k tvému osobnímu tréninku:</p>'
+      +'<div class="p14-msg-body">'+p14FmtBody(note)+'</div></div>';
+  }
+  return '<div class="p14-fallback"><p style="margin:0"><b>'+hello+'</b> Až budeš mít chuť, napiš mi – ráda ti poradím, co v matematice trénovat dál. Držím ti palce, jde ti to! 💪</p></div>';
+}
+
+function p14MsgBlock(m, latest, unread){
+  return '<div class="p14-msg'+(latest?' p14-latest':'')+(unread?' p14-unread-msg':'')+'" data-anna-id="'+esc(m.id||'')+'">'
+    +'<div class="p14-msg-meta">Anna · '+esc(p14FmtPrague(m.created_at))+(unread?' · nová zpráva':'')+'</div>'
+    +'<div class="p14-msg-body">'+p14FmtBody(m.body)+'</div></div>';
+}
+
+function p14AnnaCardHTML(){
+  if(!p12IsAuthed()) return '';
+  const voc=typeof VOC==='function'?VOC():'';
+  const loading=P12_MSGS===null;
+  const msgs=p14OwnAnnaMsgs();
+  const latest=msgs.length?msgs[msgs.length-1]:null;
+  const unread=!!(latest&&p14IsUnread(latest));
+  let h='<div class="card p14-anna'+(unread?' p14-unread':'')+'" id="p14anna">'
+    +'<div class="p14-anna-top"><div>'
+    +'<span class="p13-tag">💌 Zprávy od Anny</span>'
+    +'<h3>Co ti Anna vzkazuje'+(voc?', '+esc(voc):'')+'</h3>'
+    +'</div>'+(unread?'<span class="p14-new" id="p14new">Nová zpráva</span>':'')+'</div>';
+
+  if(loading){
+    h+='<p class="mut" id="p14load">Načítám zprávy od Anny…</p>';
+  } else if(msgs.length){
+    const shown=msgs.slice(-P14_SHOW_N).reverse();
+    h+=p14MsgBlock(shown[0], true, unread);
+    if(shown.length>1){
+      h+='<details class="p14-older"><summary>Starší zprávy od Anny ('+(shown.length-1)+')</summary>'
+        +shown.slice(1).map(m=>p14MsgBlock(m,false,false)).join('')
+        +'</details>';
+    }
+  } else {
+    h+=p14FallbackHTML();
+  }
+
+  h+='<div class="p13-actions">'
+    +'<button class="btn" onclick="p14OpenChat()">Otevřít chat s Annou</button>'
+    +(msgs.length?'<button class="btn sec" onclick="go(\'train\')">Otevřít osobní trénink</button>':'')
+    +'</div></div>';
+  return h;
+}
+
+(function(){ const _h=p6Hash;
+  p6Hash=function(h){
+    if(h==='#p14test'){ const s=document.getElementById('selftest'); s.classList.remove('hide'); let r; try{ r=p14test(); }catch(e){ r=['FAIL exception '+e.message+' '+(e.stack||'')]; } s.textContent+=r.join('\n')+'\nDONE\n'; return true; }
+    return _h(h); }; })();
+
+function p14test(){
+  const out=[]; const T=(n,c)=>out.push((c?'PASS ':'FAIL ')+n);
+  const savedU=SYNC.user, savedP=PROFILE, savedOK=P11_PROF_OK, savedM=P12_MSGS, savedAN=P11_AN, savedR=ROUTE, savedMEM=MEM, savedTR=TR_META;
+  const seenKeys=[];
+  try{
+    T('verze 1.12.0',APP_VER==='1.12.0');
+    MEM=emptyStore(); S=MEM;
+    SYNC.user=null; PROFILE=null; P11_PROF_OK=false; P12_MSGS=null; P11_AN=null;
+    go('home');
+    const guest=app().innerHTML;
+    T('před přihlášením žádné zprávy od Anny',guest.indexOf('Vítej v elirocks')>=0&&guest.indexOf('Zprávy od Anny')<0&&guest.indexOf('T-M-005')<0&&!document.getElementById('p14anna'));
+    go('chat');
+    T('chat před přihlášením bez osobních zpráv',app().innerHTML.indexOf('Přihlas se ke svému účtu')>=0&&app().innerHTML.indexOf('T-M-015')<0);
+
+    SYNC.user={id:'u-elena',email:'elena@example.test'}; P11_PROF_OK=true;
+    p11ApplyProfile({id:'u-elena',display_name:'Elena',vocative:'Elenko',gender:'f',target_schools:[],onboarded_at:'2026-12-18T10:00:00Z'});
+    try{ localStorage.removeItem(p14SeenKey()); seenKeys.push(p14SeenKey()); }catch(e){}
+    const latestBody='Ahoj Elenko! 🌟\n\nDo osobního tréninku jsem ti připravila nové úlohy.\n\n1. Začni úlohami **T-M-005**, **T-M-015** a **T-M-016**.\n2. Potom zkus **T-M-017** a **T-M-018**.\n3. Když budeš mít chuť, přidej T-M-001 až T-M-004.\n\nDržím ti palce! <img src=x onerror="window.__p14xss=1">';
+    P12_MSGS=[
+      {id:'s1',user_id:'u-elena',sender:'student',body:'ahoj',created_at:'2026-12-20T13:12:42.000Z'},
+      {id:'a1',user_id:'u-elena',sender:'anna',body:'Ahoj **Elenko**, zkus procenta.',created_at:'2026-12-20T13:14:00.000Z'},
+      {id:'other',user_id:'u-maruska',sender:'anna',body:'Tajná zpráva pro Marušku T-CJ-999',created_at:'2026-12-20T13:20:00.000Z'},
+      {id:'aa407bb1-36fc-4728-9de6-3f1cda156a31',user_id:'u-elena',sender:'anna',body:latestBody,created_at:'2026-12-20T13:42:01.268Z'},
+      {id:'xss',user_id:'u-elena',sender:'anna',body:'Bezpečný text <img src=x onerror="window.__p14xss=1"> a <scr'+'ipt>window.__p14xss=1</scr'+'ipt>',created_at:'2026-12-20T12:00:00.000Z'}
+    ];
+    go('home');
+    const card=document.getElementById('p14anna');
+    const dh=app().innerHTML;
+    T('dashboard má kartu Zprávy od Anny hned nahoře',!!card&&dh.indexOf('Zprávy od Anny')>=0&&dh.indexOf('Ahoj Elenko!')<dh.indexOf('Zprávy od Anny')&&dh.indexOf('Zprávy od Anny')<dh.indexOf('Co je fajn udělat teď'));
+    T('nejnovější zpráva Anny je vidět včetně T-M-005',!!card&&card.innerText.indexOf('T-M-005')>=0&&card.innerText.indexOf('T-M-015')>=0&&card.innerText.indexOf('T-M-018')>=0);
+    T('čas zprávy je v Europe/Prague (14:42)',!!card&&card.innerText.indexOf('14:42')>=0);
+    T('markdown tučně a číslovaný seznam',!!card.querySelector('.p14-latest b')&&card.querySelector('.p14-latest b').textContent.indexOf('T-M-005')>=0&&!!card.querySelector('.p14-latest ol li'));
+    T('nová zpráva je zvýrazněná',!!document.getElementById('p14new')&&card.classList.contains('p14-unread'));
+    T('cizí zpráva jiného uživatele se nezobrazí',dh.indexOf('T-CJ-999')<0&&dh.indexOf('Marušku')<0);
+    T('HTML ve zprávě je escapované',dh.indexOf('<img src=x')<0&&dh.indexOf('<script>window.__p14xss')<0&&dh.indexOf('&lt;img src=x')>=0);
+    T('tlačítko otevře chat s Annou',!!card.querySelector('button')&&card.innerHTML.indexOf('p14OpenChat()')>=0);
+
+    p14MarkSeen();
+    go('home');
+    T('po přečtení zmizí zvýraznění nové zprávy',!document.getElementById('p14new')&&!document.getElementById('p14anna').classList.contains('p14-unread'));
+
+    P12_MSGS=[];
+    TR_META={updated:'2026-12-20',note:'Elenko, zkus dnes **T-M-005** a držím ti palce.',loaded:true,count:1,expl:[]};
+    go('home');
+    T('bez zpráv od Anny se ukáže vzkaz z tréninku',document.getElementById('p14anna').innerText.indexOf('T-M-005')>=0&&document.getElementById('p14anna').innerText.indexOf('vzkaz k tvému osobnímu tréninku')>=0);
+    TR_META={updated:'',note:'',loaded:true,count:0,expl:[]};
+    go('home');
+    T('bez zpráv i bez poznámky je pozitivní pozvánka',document.getElementById('p14anna').innerText.indexOf('Ahoj Elenko!')>=0&&document.getElementById('p14anna').innerText.indexOf('matematice')>=0);
+
+    p11ApplyProfile({id:'u-maruska',display_name:'Maruška',vocative:'Maruško',gender:'f',target_schools:[],onboarded_at:'2026-12-18T10:00:00Z'});
+    SYNC.user={id:'u-maruska',email:'maruska@example.test'};
+    try{ localStorage.removeItem(p14SeenKey()); seenKeys.push(p14SeenKey()); }catch(e){}
+    P12_MSGS=[{id:'mA',user_id:'u-maruska',sender:'anna',body:'Ahoj Maruško, dnes stačí krátký trénink.',created_at:'2026-12-20T10:00:00.000Z'}];
+    go('home');
+    const mh=app().innerHTML;
+    T('Maruška vidí jen svoje zprávy a oslovení',mh.indexOf('Ahoj Maruško!')>=0&&mh.indexOf('krátký trénink')>=0&&mh.indexOf('T-M-005')<0&&mh.indexOf('Elenko')<0);
+
+    const aOpen=newAttempt('M','mini',['M-2026-A-05']);
+    P12_MSGS=[{id:'hinty',user_id:'u-maruska',sender:'anna',body:'Ahoj Maruško, po testu spolu projdeme postup.',created_at:'2026-12-20T11:00:00.000Z'}];
+    go('run',aOpen.id);
+    const runH=app().innerHTML;
+    T('v rozdělaném testu dashboard se zprávami není',!document.getElementById('p14anna')&&runH.indexOf('Zprávy od Anny')<0);
+    delete S.attempts[aOpen.id];
+
+    T('bez chyb ve skriptu',errors.filter(x=>String(x).indexOf('ResizeObserver')<0).length===0);
+  }catch(e){ out.push('FAIL exception '+e.message+' '+(e.stack||'')); }
+  seenKeys.forEach(k=>{ try{ if(k) localStorage.removeItem(k); }catch(e){} });
+  try{ localStorage.removeItem(P14_SEEN_PREFIX+'u-elena'); localStorage.removeItem(P14_SEEN_PREFIX+'u-maruska'); }catch(e){}
+  MEM=savedMEM; if(!MEM) S=ensureS(load());
+  SYNC.user=savedU; PROFILE=savedP; P11_PROF_OK=savedOK; P12_MSGS=savedM; P11_AN=savedAN; ROUTE=savedR; TR_META=savedTR;
+  p12UpdateNav(); p13UpdateAuthBadge();
+  return out;
+}
 
 (function init(){
   const h=location.hash;

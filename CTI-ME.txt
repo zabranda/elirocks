@@ -102,3 +102,8 @@ Zdroj úloh a klíčů: Cermat (prijimacky.cermat.gov.cz), statistiky úspěšno
   Je to orientační: „loni min.“ je nejnižší výsledek mezi přijatými, ne hranice; školy berou i prospěch a vlastní zkoušky.
   V rozdělaném testu ani při běžící simulaci se nabídka neukazuje.
   Zdroje: prijimackynaskolu.cz (Hlídač státu, data CERMAT, CC BY 4.0), jízdní řády Otevřená data PID (CC BY).
+
+--- Verze 1.12 ---
+- Po přihlášení uvidíš na úvodním dashboardu kartu **Zprávy od Anny** – poslední vzkazy, co trénovat, bez čekání v chatu.
+  Čas je v pražském čase, nová zpráva je zvýrazněná, tlačítko otevře chat s Annou. Když Anna ještě nic nenapsala, je tam vzkaz
+  k osobnímu tréninku nebo krátká pozitivní pozvánka. Před přihlášením se osobní zprávy neukazují.
