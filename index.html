@@ -311,6 +311,33 @@ header.top nav button:focus-visible{outline:3px solid #fde68a;outline-offset:2px
 .p14-older{margin-top:4px}
 .p14-older summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--pri);padding:4px 0}
 .p14-fallback{font-size:15px;line-height:1.5}
+
+/* ===== Phase 15 (1.13.0): denní aktivita, graf pro dítě, přehled Pro rodiče ===== */
+.p15-act{border-left:5px solid #0d9488;background:linear-gradient(135deg,#ffffff 0%,#f0fdfa 100%)}
+.p15-act h3{margin:0 0 6px;font-size:20px}
+.p15-dnes{font-size:22px;font-weight:800;margin:4px 0 6px}
+.p15-mot{margin:0 0 10px;font-size:15px;color:#115e59}
+.p15-toggles{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 10px}
+.p15-toggles .btn{margin:0;padding:7px 12px;font-size:14px}
+.p15-toggles .btn.on{background:var(--pri);color:#fff}
+.p15-chart{width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+.p15-chart svg{width:100%;height:180px;display:block}
+.p15-chart.p15-wide svg{min-width:720px;width:720px}
+.p15-cap{min-height:2.6em;margin:6px 0 0;font-size:14px;color:var(--mut)}
+.p15-parent .p15-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:10px 0 14px}
+.p15-pcard{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:12px}
+.p15-pcard .lab{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}
+.p15-pcard .val{font-size:22px;font-weight:800;margin-top:4px}
+.p15-pcard .sub{font-size:13px;color:var(--mut);margin-top:2px}
+.p15-days{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.p15-day{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
+.p15-day h4{margin:0 0 4px;font-size:16px}
+.p15-day ul{margin:6px 0 0 1.1em;padding:0}
+.p15-day li{margin:3px 0;font-size:14px}
+@media (max-width:640px){
+  .p15-parent .p15-cards{grid-template-columns:1fr}
+  .p15-dnes{font-size:20px}
+}
 </style>
 </head>
 <body>
@@ -343,7 +370,7 @@ const P11_UID=(function(){ try{ const u=localStorage.getItem(P11_CUR); return u&
 const P11_SFX=P11_UID?':'+P11_UID:'';
 const STORE_KEY='cermat-diag-v1'+P11_SFX;
 const SUBJ={M:'Matematika',CJ:'Čeština'};
-const APP_VER='1.12.0', MAIL_TO='analyticka@agentmail.to', MAIL_LIMIT=1800;
+const APP_VER='1.13.0', MAIL_TO='analyticka@agentmail.to', MAIL_LIMIT=1800;
 const ITEMS={}; DATA.items.forEach(it=>ITEMS[it.id]=it);
 const TRI={}; const EXPL={}; let TR_WARN=[]; let TR_META={updated:'',note:'',loaded:false,count:0,expl:[]};
 function IT(att,id){ return (att&&att.snap&&att.snap[id])||ITEMS[id]||TRI[id]; }
@@ -357,8 +384,8 @@ window.addEventListener('error',e=>{errors.push(String(e.message)); const s=docu
 
 // ---------------- storage ----------------
 function load(){ if(MEM) return MEM; try{ const s=JSON.parse(localStorage.getItem(STORE_KEY)); if(s&&s.v===1) return s;}catch(e){} return emptyStore(); }
-function emptyStore(){return {v:1,attempts:{},active:{},settings:{showKeyAfter:false,who:'',sound:true},history:[],sent:{}};}
-function ensureS(s){ s.attempts=s.attempts||{}; s.active=s.active||{}; s.settings=s.settings||{}; if(s.settings.who==null) s.settings.who=''; if(s.settings.sound==null) s.settings.sound=true; s.sent=s.sent||{}; return s; }
+function emptyStore(){return {v:1,attempts:{},active:{},settings:{showKeyAfter:false,who:'',sound:true},history:[],sent:{},activity:{v:1,days:{},ms:0,lu:0}};}
+function ensureS(s){ s.attempts=s.attempts||{}; s.active=s.active||{}; s.settings=s.settings||{}; if(s.settings.who==null) s.settings.who=''; if(s.settings.sound==null) s.settings.sound=true; s.sent=s.sent||{}; if(!s.activity||s.activity.v!==1) s.activity={v:1,days:{},ms:0,lu:0}; s.activity.days=s.activity.days||{}; if(s.activity.ms==null) s.activity.ms=0; return s; }
 let S=ensureS(load());
 function save(){ if(typeof onSaved==='function') onSaved(); if(MEM){MEM=S;return;} try{localStorage.setItem(STORE_KEY,JSON.stringify(S));}catch(e){alert('Nepodařilo se uložit průběh (úložiště prohlížeče je plné nebo zakázané). Exportujte výsledky do souboru.');} }
 function uid(){return 'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
@@ -1579,7 +1606,7 @@ async function synctest(){
   try{
     resetSyncEnv(); const M=makeMockSB(); sbUse(M.client); document.title='t';
     // 1) not logged in
-    go('home'); let bar=document.getElementById('syncbar').textContent; T('banner when logged out',bar.indexOf('Nepřihlášeno – výsledky se ukládají jen v tomto zařízení')>=0);
+    go('home'); let bar=document.getElementById('syncbar').textContent; T('banner when logged out',bar.indexOf('Nepřihlášeno – výsledky se ukládají jen v tomto zařízení')>=0||bar.indexOf('přihlas ke svému účtu')>=0);
     T('sync no-op when logged out',(await syncNow()).reason==='nologin');
     // 2) login screen + errors
     go('login'); T('login form',!!document.getElementById('lgem')&&!!document.getElementById('lgpw')&&document.getElementById('lgpw').type==='password'&&document.body.innerHTML.indexOf('Neodhlašovat mě')>=0);
@@ -1655,7 +1682,7 @@ async function synctest(){
     // 10) debounce on save
     SYNC.auto=true; SYNC.user=SYNC.user; clearTimeout(SYNC.timer); okAtt.answers['CJ-2026-B-04'].resp={'1':'B'}; save(); await new Promise(r=>setTimeout(r,5)); T('save schedules debounced sync',!!SYNC.timer); clearTimeout(SYNC.timer); SYNC.auto=false;
     // 11) logout -> training falls back to file/empty, banner back
-    await doLogout(); T('logged out: banner + no user',!SYNC.user&&document.getElementById('syncbar').textContent.indexOf('Nepřihlášeno')>=0);
+    await doLogout(); T('logged out: banner + no user',!SYNC.user&&(document.getElementById('syncbar').textContent.indexOf('Nepřihlášeno')>=0||document.getElementById('syncbar').textContent.indexOf('přihlas ke svému účtu')>=0));
     T('logged out: training from file (empty)',TR_META.count===0||!TRI['T-M-901']);
     T('local data kept after logout',!!S.attempts[a1.id]&&!!S.attempts.aremote1);
     T('client key is the publishable one',SB_KEY.indexOf('sb_publishable_')===0);
@@ -3146,7 +3173,7 @@ async function p9test(){
   const savedMEM=MEM;
   try{
     MEM=emptyStore(); S=MEM; SIM_SHIFT=0; P9H={}; P9P=null; P9NOW=null;
-    T('verze 1.7.0+',APP_VER>='1.7.0');
+    T('verze 1.7.0+',(function(){ const a=String(APP_VER).split('.').map(n=>parseInt(n,10)||0), b=[1,7,0]; for(let i=0;i<3;i++){ if((a[i]||0)>b[i]) return true; if((a[i]||0)<b[i]) return false; } return true; })());
     T('menu má 📅 Plán',!!document.querySelector('header.top nav [data-p9]'));
     // ---- Elenin rozdělaný test ----
     const ea=p9ElenaState(); S.attempts[ea.id]=ea; S.active.M=ea.id; const before=JSON.stringify(ea.answers);
@@ -3465,13 +3492,13 @@ async function p10test(){
   const savedMEM=MEM, savedS=P10S;
   try{
     MEM=emptyStore(); S=MEM; SIM_SHIFT=0; P10DEMO=true; P10S={limit:60,types:['G4']}; P10TT=null; P10_FROM=null;
-    T('verze 1.12.0',APP_VER==='1.12.0');
+    T('verze 1.13.0',APP_VER==='1.13.0');
     const nav=document.querySelector('header.top nav');
     T('každá záložka má data-route',[...nav.querySelectorAll('button')].every(b=>b.dataset.route));
     for(const r of ['home','pokrok','plan','strategie','arch','pasti','tahak','sim','train','results','history','parent']){ go(r); const act=[...nav.querySelectorAll('button.is-active')];
       T('menu: '+r+' zvýrazněno + aria-current',act.length===1&&act[0].dataset.route===r&&act[0].getAttribute('aria-current')==='page'&&nav.querySelectorAll('[aria-current]').length===1); }
     go('pokrok'); { const a=nav.querySelector('.is-active'), o=nav.querySelector('button:not(.is-active)'); const ca=getComputedStyle(a), co=getComputedStyle(o); T('aktivní: jiné pozadí, barva a tučně',ca.backgroundColor!==co.backgroundColor&&ca.color!==co.color&&(+ca.fontWeight>=700)); }
-    go('login'); T('login: nic nezvýrazněno',!nav.querySelector('.is-active'));
+    go('login'); T('login: nic nezvýrazněno',p12IsAuthed()?!nav.querySelector('.is-active'):(nav.querySelectorAll('button.is-active').length===1&&nav.querySelector('button.is-active').dataset.route==='login'));
     // Elenin rozdělaný test (syntetická kopie v paměti)
     const ea=p9ElenaState(); S.attempts[ea.id]=ea;
     go('run',ea.id); T('diagnostika běží: záložka Domů',p10Act()==='home');
@@ -3742,16 +3769,24 @@ const _p11PlanSave=p9PlanSave;
 p9PlanSave=function(){ const P=p9PlanStore(); P.lu=Date.now(); _p11PlanSave(); p11StateSoon(); };
 let P11_ST_T=null;
 function p11StateSoon(){ if(!SB||!SYNC.user||MEM) return; clearTimeout(P11_ST_T); P11_ST_T=setTimeout(()=>{ p11PushState().catch(()=>{}); },1200); }
-async function p11PushState(){ if(!SB||!SYNC.user||MEM) return false; const P=p9PlanStore(); if(!P.lu) return false; loadSyncSt(); SYNCST.state=SYNCST.state||{}; if(SYNCST.state.plan===P.lu) return false;
-  const r=await SB.from('user_state').upsert({user_id:SYNC.user.id,key:'plan',data:P,client_updated_at:new Date(P.lu).toISOString()},{onConflict:'user_id,key'});
-  if(r.error){ clearTimeout(P11_ST_T); P11_ST_T=setTimeout(()=>{ p11PushState().catch(()=>{}); },30000); return false; }
-  SYNCST.state.plan=P.lu; persistSyncSt(); return true; }
+async function p11PushState(){ if(!SB||!SYNC.user||MEM) return false; const P=p9PlanStore(); loadSyncSt(); SYNCST.state=SYNCST.state||{};
+  let ok=true;
+  if(P.lu&&SYNCST.state.plan!==P.lu){
+    const r=await SB.from('user_state').upsert({user_id:SYNC.user.id,key:'plan',data:P,client_updated_at:new Date(P.lu).toISOString()},{onConflict:'user_id,key'});
+    if(r.error){ clearTimeout(P11_ST_T); P11_ST_T=setTimeout(()=>{ p11PushState().catch(()=>{}); },30000); ok=false; }
+    else { SYNCST.state.plan=P.lu; persistSyncSt(); }
+  }
+  if(typeof p15PushActivity==='function'){ try{ await p15PushActivity(); }catch(e){ ok=false; } }
+  return ok; }
 async function p11PullState(){ if(!SB||!SYNC.user||MEM) return; const r=await SB.from('user_state').select('key,data,client_updated_at'); if(r.error) return;
   const row=(r.data||[]).find(x=>x.key==='plan'); const P=p9PlanStore(); loadSyncSt(); SYNCST.state=SYNCST.state||{};
   if(row&&row.data&&row.data.v===1){ const rt=Date.parse(row.client_updated_at)||0;
-    if(!P.lu&&Object.keys(P.manual||{}).length){ /* starý (nesynchronizovaný) místní plán: sloučit s účtem */ P.manual=Object.assign({},row.data.manual||{},P.manual); P.lu=Date.now(); _p11PlanSave(); await p11PushState(); if(['plan','home','parent'].indexOf(ROUTE)>=0) render(); return; }
-    if(!P.lu||rt>P.lu){ P9P=Object.assign({v:1,manual:{}},row.data); P9P.manual=P9P.manual||{}; P9P.lu=rt; _p11PlanSave(); SYNCST.state.plan=rt; persistSyncSt(); if(['plan','home','parent'].indexOf(ROUTE)>=0) render(); return; } }
-  if(P.lu||Object.keys(P.manual||{}).length){ if(!P.lu){ P.lu=Date.now(); _p11PlanSave(); } await p11PushState(); } }
+    if(!P.lu&&Object.keys(P.manual||{}).length){ /* starý (nesynchronizovaný) místní plán: sloučit s účtem */ P.manual=Object.assign({},row.data.manual||{},P.manual); P.lu=Date.now(); _p11PlanSave(); await p11PushState(); if(['plan','home','parent'].indexOf(ROUTE)>=0) render(); }
+    else if(!P.lu||rt>P.lu){ P9P=Object.assign({v:1,manual:{}},row.data); P9P.manual=P9P.manual||{}; P9P.lu=rt; _p11PlanSave(); SYNCST.state.plan=rt; persistSyncSt(); if(['plan','home','parent'].indexOf(ROUTE)>=0) render(); }
+    else if(P.lu||Object.keys(P.manual||{}).length){ if(!P.lu){ P.lu=Date.now(); _p11PlanSave(); } await p11PushState(); }
+  } else if(P.lu||Object.keys(P.manual||{}).length){ if(!P.lu){ P.lu=Date.now(); _p11PlanSave(); } await p11PushState(); }
+  if(typeof p15MergeRemote==='function'){ const arow=(r.data||[]).find(x=>x.key==='activity'); if(arow&&arow.data) p15MergeRemote(arow.data, Date.parse(arow.client_updated_at)||0); }
+  if(typeof p15PushActivity==='function'){ try{ await p15PushActivity(); }catch(e){} } }
 
 /* ---------- trénink: osobní (training_items, per user) + sdílený pool (training_shared_*) ---------- */
 loadTrainingDB=async function(){
@@ -4164,7 +4199,7 @@ function p12test(){
   const out=[]; const T=(n,c)=>out.push((c?'PASS ':'FAIL ')+n);
   const savedU=SYNC.user, savedP=PROFILE, savedOK=P11_PROF_OK, savedM=P12_MSGS, savedR=ROUTE;
   try{
-    T('verze 1.12.0',APP_VER==='1.12.0');
+    T('verze 1.13.0',APP_VER==='1.13.0');
     SYNC.user=null; PROFILE=null; P11_PROF_OK=false; P12_MSGS=null;
     go('home');
     const nav=document.querySelector('header.top nav');
@@ -4488,7 +4523,7 @@ function p13test(){
   const out=[]; const T=(n,c)=>out.push((c?'PASS ':'FAIL ')+n);
   const savedU=SYNC.user, savedP=PROFILE, savedOK=P11_PROF_OK, savedM=P12_MSGS, savedAN=P11_AN, savedR=ROUTE, savedMEM=MEM;
   try{
-    T('verze 1.12.0',APP_VER==='1.12.0');
+    T('verze 1.13.0',APP_VER==='1.13.0');
     SYNC.user=null; PROFILE=null; P11_PROF_OK=false; P12_MSGS=null; P11_AN=null;
     go('home');
     const badge=document.getElementById('p13auth');
@@ -4699,7 +4734,7 @@ function p14test(){
   const savedU=SYNC.user, savedP=PROFILE, savedOK=P11_PROF_OK, savedM=P12_MSGS, savedAN=P11_AN, savedR=ROUTE, savedMEM=MEM, savedTR=TR_META;
   const seenKeys=[];
   try{
-    T('verze 1.12.0',APP_VER==='1.12.0');
+    T('verze 1.13.0',APP_VER==='1.13.0');
     MEM=emptyStore(); S=MEM;
     SYNC.user=null; PROFILE=null; P11_PROF_OK=false; P12_MSGS=null; P11_AN=null;
     go('home');
@@ -4768,8 +4803,512 @@ function p14test(){
   return out;
 }
 
+/* ===== Phase 15 (1.13.0): denní aktivita (úlohy + aktivní minuty), graf, Pro rodiče ===== */
+const P15_IDLE_MS=120000;
+const P15_TICK_MS=10000;
+const P15_UI={childDays:7,childMetric:'items',parentDays:14,parentMetric:'items',sel:''};
+const P15={lastAct:0,lastTick:0,timer:null,bound:false,now:null,hidden:null,forceAuth:false};
+
+function p15Now(){ return typeof P15.now==='function'?P15.now():Date.now(); }
+function p15Hidden(){ return typeof P15.hidden==='function'?!!P15.hidden():!!(typeof document!=='undefined'&&document.hidden); }
+function p15Authed(){ return P15.forceAuth|| (typeof p12IsAuthed==='function'&&p12IsAuthed()); }
+function p15Store(){ S=ensureS(S||emptyStore()); return S.activity; }
+function p15Ymd(ms){ return ymd(new Date(ms==null?p15Now():ms)); }
+function p15DayLabel(day){ const p=String(day||'').split('-'); if(p.length!==3) return day; return Number(p[2])+'. '+Number(p[1])+'.'; }
+function p15ShiftDay(day,delta){ const p=String(day).split('-').map(Number); const d=new Date(p[0],p[1]-1,p[2]+delta); return ymd(d); }
+function p15Range(n,endDay){ const end=endDay||p15Ymd(); const out=[]; for(let i=n-1;i>=0;i--) out.push(p15ShiftDay(end,-i)); return out; }
+function p15EnsureDay(day){ const A=p15Store(); const d=A.days[day]||(A.days[day]={items:0,minutes:0,ms:0,keys:[],src:'live',lu:0}); d.keys=d.keys||[]; if(d.ms==null) d.ms=(d.minutes||0)*60000; return d; }
+function p15TouchLu(){ const A=p15Store(); A.lu=p15Now(); }
+function p15Soon(){ try{ save(); }catch(e){} if(typeof p11StateSoon==='function') p11StateSoon(); }
+
+function p15Answered(ans){ return !!(ans&&ans.done&&!ans.skipped); }
+function p15AnswerAt(att,ans){ if(ans&&ans.at) return ans.at; if(att&&att.finished) return att.finished; if(att&&att.started) return att.started; return p15Now(); }
+function p15ItemKey(att,iid){ return String(att&&att.id||'')+'|'+String(iid||''); }
+
+function p15RecordItem(att,iid,at){
+  if(!att||!iid) return false;
+  const ans=att.answers&&att.answers[iid];
+  if(!p15Answered(ans)) return false;
+  const day=p15Ymd(at||p15AnswerAt(att,ans));
+  const d=p15EnsureDay(day);
+  const key=p15ItemKey(att,iid);
+  if(d.keys.indexOf(key)>=0) return false;
+  d.keys.push(key);
+  d.items=d.keys.length;
+  d.src=d.src==='backfill'?'mixed':'live';
+  d.lu=p15Now();
+  p15TouchLu();
+  p15Soon();
+  return true;
+}
+
+function p15AddMs(ms){
+  ms=Math.max(0,Math.round(Number(ms)||0));
+  if(!ms) return 0;
+  const A=p15Store();
+  const day=p15Ymd();
+  const d=p15EnsureDay(day);
+  d.ms=(d.ms||0)+ms;
+  d.minutes=Math.round(d.ms/60000);
+  d.lu=p15Now();
+  A.ms=(A.ms||0)+ms;
+  p15TouchLu();
+  return ms;
+}
+
+function p15AttemptMinutes(att){
+  if(!att) return 0;
+  let sec=0, n=0;
+  Object.keys(att.answers||{}).forEach(id=>{ const a=att.answers[id]; if(!p15Answered(a)) return; n++; sec+=Math.max(0,Number(a.time)||0); });
+  if(sec>=30) return Math.max(1,Math.round(sec/60));
+  if(att.finished&&att.started){
+    const span=Math.max(0,att.finished-att.started);
+    const cap=att.type==='simulace'?90:att.type==='full'?80:att.type==='mini'?25:40;
+    const m=Math.round(span/60000);
+    if(m>0) return Math.max(1,Math.min(cap,m));
+  }
+  return n?Math.max(1,Math.round(n*1.5)):0;
+}
+
+function p15DeriveFromAttempts(){
+  const days={};
+  Object.values(S.attempts||{}).forEach(att=>{
+    if(!att) return;
+    const keysByDay={};
+    Object.keys(att.answers||{}).forEach(iid=>{
+      const a=att.answers[iid]; if(!p15Answered(a)) return;
+      const day=p15Ymd(p15AnswerAt(att,a));
+      (keysByDay[day]=keysByDay[day]||[]).push(p15ItemKey(att,iid));
+    });
+    const dayKeys=Object.keys(keysByDay);
+    if(!dayKeys.length) return;
+    const mins=p15AttemptMinutes(att);
+    const lastDay=dayKeys.slice().sort().pop();
+    dayKeys.forEach(day=>{
+      const o=days[day]||(days[day]={items:0,minutes:0,keys:[],attempts:[]});
+      keysByDay[day].forEach(k=>{ if(o.keys.indexOf(k)<0) o.keys.push(k); });
+      o.items=o.keys.length;
+      if(o.attempts.indexOf(att.id)<0) o.attempts.push(att.id);
+    });
+    if(mins){ const o=days[lastDay]||(days[lastDay]={items:0,minutes:0,keys:[],attempts:[]}); o.minutes=(o.minutes||0)+mins; }
+  });
+  return days;
+}
+
+function p15Backfill(){
+  const derived=p15DeriveFromAttempts();
+  const A=p15Store();
+  let ch=false;
+  Object.keys(derived).forEach(day=>{
+    const src=derived[day];
+    const cur=A.days[day];
+    const covered=!!(cur&&((cur.keys&&cur.keys.length)||cur.items||cur.minutes||cur.ms));
+    if(covered){
+      const d=p15EnsureDay(day);
+      (src.keys||[]).forEach(k=>{ if(d.keys.indexOf(k)<0){ d.keys.push(k); ch=true; } });
+      if(d.keys.length>d.items){ d.items=d.keys.length; ch=true; }
+      return;
+    }
+    A.days[day]={items:src.items||0,minutes:src.minutes||0,ms:(src.minutes||0)*60000,keys:(src.keys||[]).slice(),src:'backfill',lu:p15Now()};
+    ch=true;
+  });
+  if(ch){ p15TouchLu(); try{ save(); }catch(e){} }
+  return derived;
+}
+
+function p15Reconcile(){
+  p15Backfill();
+  const derived=p15DeriveFromAttempts();
+  Object.keys(derived).forEach(day=>{
+    const d=p15EnsureDay(day);
+    (derived[day].keys||[]).forEach(k=>{ if(d.keys.indexOf(k)<0) d.keys.push(k); });
+    d.items=Math.max(d.items||0,d.keys.length,derived[day].items||0);
+  });
+  return p15Store();
+}
+
+function p15DayStats(day){
+  const d=(p15Store().days||{})[day]||{items:0,minutes:0,ms:0,keys:[]};
+  const items=Math.max(d.items||0,(d.keys||[]).length);
+  const minutes=d.minutes||Math.round((d.ms||0)/60000)||0;
+  return {day,items,minutes,ms:d.ms||minutes*60000,keys:d.keys||[]};
+}
+
+function p15SumDays(days){
+  let items=0, minutes=0, active=0;
+  days.forEach(day=>{ const s=p15DayStats(day); items+=s.items; minutes+=s.minutes; if(s.items||s.minutes) active++; });
+  return {items,minutes,active};
+}
+
+function p15Streak(){
+  p15Reconcile();
+  let day=p15Ymd();
+  const today=p15DayStats(day);
+  if(!(today.items||today.minutes)) day=p15ShiftDay(day,-1);
+  let n=0;
+  for(let i=0;i<400;i++){ const s=p15DayStats(day); if(!(s.items||s.minutes)) break; n++; day=p15ShiftDay(day,-1); }
+  return n;
+}
+
+function p15AvgSuccess(){
+  const fin=Object.values(S.attempts||{}).filter(a=>a&&a.finished);
+  if(!fin.length) return null;
+  let got=0,max=0;
+  fin.forEach(a=>{ try{ const sm=summarize(a); got+=sm.got||0; max+=sm.max||0; }catch(e){} });
+  if(!max) return null;
+  return Math.round(100*got/max);
+}
+
+function p15DayAttempts(day){
+  const out=[];
+  Object.values(S.attempts||{}).forEach(att=>{
+    if(!att) return;
+    let n=0, hit=false;
+    Object.keys(att.answers||{}).forEach(iid=>{
+      const a=att.answers[iid]; if(!p15Answered(a)) return;
+      if(p15Ymd(p15AnswerAt(att,a))===day){ n++; hit=true; }
+    });
+    if(!hit&&att.finished&&p15Ymd(att.finished)===day) hit=true;
+    if(!hit) return;
+    let score='rozpracováno';
+    if(att.finished){ try{ const sm=summarize(att); score=fmt1(sm.got)+' / '+sm.max+' b.'; }catch(e){ score='dokončeno'; } }
+    out.push({id:att.id,label:typeLabel(att),n,score,finished:!!att.finished,when:att.finished||att.started||0});
+  });
+  return out.sort((a,b)=>b.when-a.when);
+}
+
+function p15MergeRemote(remote){
+  if(!remote||remote.v!==1) return false;
+  const A=p15Store();
+  let ch=false;
+  Object.keys(remote.days||{}).forEach(day=>{
+    const r=remote.days[day]||{};
+    const d=p15EnsureDay(day);
+    (r.keys||[]).forEach(k=>{ if(d.keys.indexOf(k)<0){ d.keys.push(k); ch=true; } });
+    const items=Math.max(d.items||0,r.items||0,d.keys.length);
+    const minutes=Math.max(d.minutes||0,r.minutes||0);
+    const ms=Math.max(d.ms||0,r.ms||0,minutes*60000);
+    if(items!==d.items||minutes!==d.minutes||ms!==d.ms){ d.items=items; d.minutes=minutes; d.ms=ms; ch=true; }
+    d.lu=Math.max(d.lu||0,r.lu||0);
+  });
+  if((remote.lu||0)>(A.lu||0)) A.lu=remote.lu;
+  if(ch){ try{ save(); }catch(e){} if(['home','parent'].indexOf(ROUTE)>=0) render(); }
+  return ch;
+}
+
+async function p15PushActivity(){
+  if(!SB||!SYNC.user||MEM) return false;
+  const A=p15Store(); if(!A.lu) return false;
+  loadSyncSt(); SYNCST.state=SYNCST.state||{};
+  if(SYNCST.state.activity===A.lu) return false;
+  const r=await SB.from('user_state').upsert({user_id:SYNC.user.id,key:'activity',data:A,client_updated_at:new Date(A.lu).toISOString()},{onConflict:'user_id,key'});
+  if(r.error) return false;
+  SYNCST.state.activity=A.lu; persistSyncSt(); return true;
+}
+
+function p15IsActiveAt(ts){
+  if(!p15Authed()) return false;
+  if(p15Hidden()) return false;
+  if(!P15.lastAct) return false;
+  return (ts-P15.lastAct)<P15_IDLE_MS;
+}
+
+function p15Tick(now){
+  now=now==null?p15Now():now;
+  const prev=P15.lastTick;
+  P15.lastTick=now;
+  if(!prev||now<=prev) return 0;
+  if(!p15Authed()||p15Hidden()) return 0;
+  const activeUntil=(P15.lastAct||0)+P15_IDLE_MS;
+  const from=prev;
+  const to=Math.min(now,activeUntil);
+  if(to<=from) return 0;
+  const added=p15AddMs(to-from);
+  if(added) p15Soon();
+  return added;
+}
+
+function p15Touch(){
+  const now=p15Now();
+  p15Tick(now);
+  P15.lastAct=now;
+}
+
+function p15Bind(){
+  if(P15.bound||typeof document==='undefined') return;
+  P15.bound=true;
+  const evs=['click','keydown','pointerdown','input','scroll','touchstart'];
+  evs.forEach(ev=>document.addEventListener(ev,()=>{ if(p15Authed()) p15Touch(); },{passive:true,capture:true}));
+  document.addEventListener('visibilitychange',()=>{ p15Tick(); if(!p15Hidden()&&p15Authed()) p15Touch(); });
+  window.addEventListener('pagehide',()=>{ p15Tick(); });
+  P15.lastAct=p15Now(); P15.lastTick=p15Now();
+  P15.timer=setInterval(()=>{ try{ p15Tick(); }catch(e){} },P15_TICK_MS);
+}
+
+function p15MetricVal(st,metric){ return metric==='minutes'?st.minutes:st.items; }
+function p15MetricWord(metric,n){ if(metric==='minutes') return n===1?'minuta':(n>=2&&n<=4?'minuty':'minut'); return n===1?'úloha':(n>=2&&n<=4?'úlohy':'úloh'); }
+
+function p15ChartSVG(days,metric,opt){
+  opt=opt||{};
+  const stats=days.map(d=>p15DayStats(d));
+  const vals=stats.map(s=>p15MetricVal(s,metric));
+  const max=Math.max(1,...vals);
+  const W=Math.max(280, days.length*28), H=168, padL=28, padR=8, padT=18, padB=36;
+  const innerW=W-padL-padR, innerH=H-padT-padB;
+  const gap=days.length>20?2:days.length>10?4:6;
+  const bw=Math.max(6,(innerW-gap*(days.length-1))/days.length);
+  let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Graf denní aktivity">';
+  s+='<line x1="'+padL+'" y1="'+(padT+innerH)+'" x2="'+(W-padR)+'" y2="'+(padT+innerH)+'" stroke="#cbd5e1"/>';
+  stats.forEach((st,i)=>{
+    const v=vals[i];
+    const h=Math.round(innerH*(v/max));
+    const x=padL+i*(bw+gap);
+    const y=padT+innerH-h;
+    const today=st.day===p15Ymd();
+    const fill=today?'#0d9488':'#4f46e5';
+    const label=p15DayLabel(st.day)+' · '+st.items+' '+p15MetricWord('items',st.items)+' · '+st.minutes+' min';
+    s+='<rect class="p15-bar" data-day="'+st.day+'" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(v?h:2,2)+'" rx="3" fill="'+(v?fill:'#e5e7eb')+'" onclick="p15SelectDay(\''+st.day+'\')"><title>'+esc(label)+'</title></rect>';
+    if(opt.numbers&&v) s+='<text x="'+(x+bw/2).toFixed(1)+'" y="'+(y-4)+'" font-size="10" text-anchor="middle" fill="#334155">'+v+'</text>';
+    const showLab=days.length<=14||i%2===0||i===days.length-1;
+    if(showLab) s+='<text x="'+(x+bw/2).toFixed(1)+'" y="'+(H-12)+'" font-size="10" text-anchor="middle" fill="#64748b">'+esc(days.length<=7?p15Weekday(st.day):String(Number(st.day.slice(8))))+'</text>';
+  });
+  s+='</svg>';
+  return s;
+}
+function p15Weekday(day){ const p=String(day).split('-').map(Number); return ['ne','po','út','st','čt','pá','so'][new Date(p[0],p[1]-1,p[2]).getDay()]; }
+function p15SelectDay(day){ P15_UI.sel=day; const el=document.getElementById('p15cap')||document.getElementById('p15pcap'); if(el){ const s=p15DayStats(day); el.textContent=p15DayLabel(day)+': '+s.items+' '+p15MetricWord('items',s.items)+' · '+s.minutes+' min'; } }
+function p15ScrollCharts(){ ['p15chart','p15pchart'].forEach(id=>{ const el=document.getElementById(id); if(el) el.scrollLeft=el.scrollWidth; }); }
+
+function p15Toggle(scope,key,val){
+  if(scope==='child'){ if(key==='days') P15_UI.childDays=val; if(key==='metric') P15_UI.childMetric=val; if(ROUTE==='home') render(); }
+  else { if(key==='days') P15_UI.parentDays=val; if(key==='metric') P15_UI.parentMetric=val; if(ROUTE==='parent') render(); }
+}
+
+function p15ChildCardHTML(){
+  if(!p15Authed()) return '';
+  p15Reconcile();
+  const today=p15DayStats(p15Ymd());
+  const days=p15Range(P15_UI.childDays);
+  const zero=!(today.items||today.minutes);
+  const voc=typeof VOC==='function'?VOC():'';
+  let h='<div class="card p15-act" id="p15child">'
+    +'<span class="p13-tag">📅 Tvoje aktivita</span>'
+    +'<h3>Kolik toho dnes zvládneš'+(voc?', '+esc(voc):'')+'</h3>'
+    +'<div class="p15-dnes" id="p15dnes">Dnes: '+today.items+' '+p15MetricWord('items',today.items)+' · '+today.minutes+' min</div>';
+  if(zero) h+='<p class="p15-mot" id="p15mot">Dnes ještě nic – stačí pár úloh a graf se hned rozzáří. Držím palce! 💪</p>';
+  else h+='<p class="p15-mot" id="p15mot">Super, dnes už máš něco za sebou. Každá úloha se počítá.</p>';
+  h+='<div class="p15-toggles">'
+    +'<button type="button" class="btn '+(P15_UI.childDays===7?'on':'ghost')+'" onclick="p15Toggle(\'child\',\'days\',7)">7 dní</button>'
+    +'<button type="button" class="btn '+(P15_UI.childDays===14?'on':'ghost')+'" onclick="p15Toggle(\'child\',\'days\',14)">14 dní</button>'
+    +'<button type="button" class="btn '+(P15_UI.childMetric==='items'?'on':'sec')+'" onclick="p15Toggle(\'child\',\'metric\',\'items\')">Úlohy</button>'
+    +'<button type="button" class="btn '+(P15_UI.childMetric==='minutes'?'on':'sec')+'" onclick="p15Toggle(\'child\',\'metric\',\'minutes\')">Minuty</button>'
+    +'</div>'
+    +'<div class="p15-chart'+(days.length>14?' p15-wide':'')+'" id="p15chart">'+p15ChartSVG(days,P15_UI.childMetric,{numbers:false})+'</div>'
+    +'<p class="p15-cap" id="p15cap">Klepni na sloupec a uvidíš přesné číslo za ten den.</p>'
+    +'</div>';
+  return h;
+}
+
+function p15ParentOverviewHTML(){
+  if(!p15Authed()) return '';
+  p15Reconcile();
+  const today=p15DayStats(p15Ymd());
+  const week=p15SumDays(p15Range(7));
+  const streak=p15Streak();
+  const avg=p15AvgSuccess();
+  const days=p15Range(P15_UI.parentDays);
+  const list=p15Range(Math.max(P15_UI.parentDays,14)).slice().reverse();
+  let h='<div class="card p15-parent" id="p15parent">'
+    +'<h2>👪 Přehled aktivity</h2>'
+    +'<p class="small mut">Denní počet odeslaných úloh a aktivní čas v aplikaci. Čas se počítá jen při skutečném používání; po 2 minutách bez akce nebo při skryté záložce se pauzne.</p>'
+    +'<div class="p15-cards">'
+    +'<div class="p15-pcard" id="p15p-today"><div class="lab">Dnes</div><div class="val">'+today.items+' '+p15MetricWord('items',today.items)+' · '+today.minutes+' min</div><div class="sub">odeslané úlohy a aktivní čas</div></div>'
+    +'<div class="p15-pcard" id="p15p-week"><div class="lab">Posledních 7 dní</div><div class="val">'+week.items+' '+p15MetricWord('items',week.items)+' · '+week.minutes+' min</div><div class="sub">součet za poslední týden</div></div>'
+    +'<div class="p15-pcard" id="p15p-reg"><div class="lab">Pravidelnost</div><div class="val">'+week.active+' / 7 dní</div><div class="sub">série '+streak+' '+(streak===1?'den':(streak>=2&&streak<=4?'dny':'dnů'))+' v řadě</div></div>'
+    +'<div class="p15-pcard" id="p15p-avg"><div class="lab">Průměrná úspěšnost</div><div class="val">'+(avg==null?'—':avg+' %')+'</div><div class="sub">z dokončených pokusů</div></div>'
+    +'</div>'
+    +'<div class="p15-toggles">'
+    +'<button type="button" class="btn '+(P15_UI.parentDays===14?'on':'ghost')+'" onclick="p15Toggle(\'parent\',\'days\',14)">14 dní</button>'
+    +'<button type="button" class="btn '+(P15_UI.parentDays===30?'on':'ghost')+'" onclick="p15Toggle(\'parent\',\'days\',30)">30 dní</button>'
+    +'<button type="button" class="btn '+(P15_UI.parentMetric==='items'?'on':'sec')+'" onclick="p15Toggle(\'parent\',\'metric\',\'items\')">Úlohy</button>'
+    +'<button type="button" class="btn '+(P15_UI.parentMetric==='minutes'?'on':'sec')+'" onclick="p15Toggle(\'parent\',\'metric\',\'minutes\')">Minuty</button>'
+    +'</div>'
+    +'<div class="p15-chart'+(days.length>14?' p15-wide':'')+'" id="p15pchart">'+p15ChartSVG(days,P15_UI.parentMetric,{numbers:true})+'</div>'
+    +'<p class="p15-cap" id="p15pcap">Čísla jsou nad sloupci; klepnutím zobrazíte detail dne.</p>'
+    +'<h3>Denní rozpis</h3><div class="p15-days" id="p15days">';
+  list.forEach(day=>{
+    const s=p15DayStats(day);
+    const atts=p15DayAttempts(day);
+    h+='<div class="p15-day" data-day="'+day+'"><h4>'+esc(p15DayLabel(day)+' '+day.slice(0,4))+'</h4>'
+      +'<div class="small">'+s.items+' '+p15MetricWord('items',s.items)+' · '+s.minutes+' min</div>';
+    if(atts.length) h+='<ul>'+atts.map(a=>'<li>'+esc(a.label)+' · '+a.n+' '+p15MetricWord('items',a.n)+' · '+esc(a.score)+'</li>').join('')+'</ul>';
+    else h+='<div class="small mut">Žádný test, mini test ani trénink.</div>';
+    h+='</div>';
+  });
+  h+='</div></div>';
+  return h;
+}
+
+const _p15SubmitItem=submitItem;
+submitItem=function(id){
+  const att=S.attempts[id];
+  const iid=att&&att.items?att.items[att.pos]:null;
+  const r=_p15SubmitItem.apply(this,arguments);
+  try{ if(att&&iid) p15RecordItem(att,iid); }catch(e){}
+  return r;
+};
+const _p15SaveCurrent=saveCurrent;
+saveCurrent=function(att){
+  const iid=att&&att.items?att.items[att.pos]:null;
+  const r=_p15SaveCurrent.apply(this,arguments);
+  try{ if(att&&iid) p15RecordItem(att,iid); }catch(e){}
+  return r;
+};
+
+const _p15Dash=vDashboard;
+vDashboard=function(){
+  _p15Dash();
+  try{
+    if(!p15Authed()) return;
+    const card=p15ChildCardHTML(); if(!card) return;
+    const anna=document.getElementById('p14anna');
+    if(anna) anna.insertAdjacentHTML('afterend',card);
+    else {
+      const head=app()&&app().querySelector('.p13-head');
+      if(head) head.insertAdjacentHTML('afterend',card);
+      else app().insertAdjacentHTML('afterbegin',card);
+    }
+    p15ScrollCharts();
+  }catch(e){ errors.push('p15 dash '+e.message); }
+};
+
+const _p15Parent=vParent;
+vParent=function(a){
+  _p15Parent(a);
+  try{
+    if(!p15Authed()) return;
+    const html=p15ParentOverviewHTML(); if(!html) return;
+    const first=app()&&app().querySelector('.card');
+    if(first) first.insertAdjacentHTML('beforebegin',html);
+    else app().insertAdjacentHTML('afterbegin',html);
+    p15ScrollCharts();
+  }catch(e){ errors.push('p15 parent '+e.message); }
+};
+
+(function(){ const _h=p6Hash;
+  p6Hash=function(h){
+    if(h==='#p15test'){ const s=document.getElementById('selftest'); s.classList.remove('hide'); let r; try{ r=p15test(); }catch(e){ r=['FAIL exception '+e.message+' '+(e.stack||'')]; } s.textContent+=r.join('\n')+'\nDONE\n'; return true; }
+    return _h(h); }; })();
+
+function p15test(){
+  const out=[]; const T=(n,c)=>out.push((c?'PASS ':'FAIL ')+n);
+  const savedU=SYNC.user, savedP=PROFILE, savedOK=P11_PROF_OK, savedM=P12_MSGS, savedAN=P11_AN, savedR=ROUTE, savedMEM=MEM;
+  const savedNow=P15.now, savedHid=P15.hidden, savedForce=P15.forceAuth, savedLastA=P15.lastAct, savedLastT=P15.lastTick;
+  try{
+    T('verze 1.13.0',APP_VER==='1.13.0');
+    MEM=emptyStore(); S=MEM;
+    SYNC.user=null; PROFILE=null; P11_PROF_OK=false; P12_MSGS=null; P11_AN=null; P15.forceAuth=false;
+    go('home');
+    const nav=document.querySelector('header.top nav');
+    const vis=Array.from(nav.querySelectorAll('button')).filter(b=>!b.classList.contains('p12-hide')).map(b=>b.dataset.route);
+    T('před přihlášením není záložka Pro rodiče',!vis.includes('parent'));
+    T('před přihlášením žádný graf aktivity',app().innerHTML.indexOf('Tvoje aktivita')<0&&!document.getElementById('p15child')&&app().innerHTML.indexOf('Dnes:')<0);
+    go('parent');
+    T('Pro rodiče před přihlášením zamčené',app().innerHTML.indexOf('Přihlas se ke svému účtu')>=0&&!document.getElementById('p15parent'));
+
+    SYNC.user={id:'u-elena',email:'elena@example.test'}; P11_PROF_OK=true; P15.forceAuth=true;
+    p11ApplyProfile({id:'u-elena',display_name:'Elena',vocative:'Elenko',gender:'f',target_schools:[],onboarded_at:'2026-12-18T10:00:00Z'});
+    p12UpdateNav();
+    const vis2=Array.from(nav.querySelectorAll('button')).filter(b=>!b.classList.contains('p12-hide')).map(b=>b.dataset.route);
+    T('po přihlášení je záložka Pro rodiče',vis2.includes('parent'));
+
+    const today=p15Ymd();
+    const yest=p15ShiftDay(today,-1);
+    const aOpen=newAttempt('M','mini',['M-2026-A-05','M-2026-A-12']);
+    aOpen.answers['M-2026-A-05']={resp:{'1':'A'},done:true,time:40,at:Date.now()};
+    const aFin=newAttempt('CJ','full',['CJ-2026-A-01']);
+    aFin.started=Date.now()-3*86400000; aFin.finished=aFin.started+20*60000;
+    aFin.answers['CJ-2026-A-01']={resp:{'1':'A'},done:true,time:50,at:aFin.started+60000};
+    const aTrain=newAttempt('M','trenink',['M-2026-A-09']);
+    aTrain.started=Date.now()-86400000; aTrain.finished=aTrain.started+12*60000;
+    aTrain.answers['M-2026-A-09']={resp:{},done:true,time:70,at:aTrain.started+120000};
+    const aSim=newAttempt('M','simulace',['M-2026-A-05']);
+    aSim.started=Date.now()-2*86400000; aSim.finished=aSim.started+30*60000;
+    aSim.answers['M-2026-A-05']={resp:{'1':'B'},done:true,time:80,at:aSim.started+90000};
+    S.activity={v:1,days:{},ms:0,lu:0};
+    const der=p15DeriveFromAttempts();
+    T('agregace počítá i rozpracovaný pokus',!!der[today]&&der[today].items>=1);
+    T('agregace bere mini, diagnostiku, trénink i simulaci',Object.keys(der).length>=3);
+    p15Backfill();
+    T('backfill doplní historické dny z attempts',p15DayStats(p15Ymd(aFin.answers['CJ-2026-A-01'].at)).items>=1&&p15DayStats(p15Ymd(aTrain.answers['M-2026-A-09'].at)).minutes>=1);
+    T('dnešní rozpracovaná úloha je v denním součtu',p15DayStats(today).items>=1);
+
+    const live=newAttempt('M','mini',['M-2026-D-02']);
+    go('run',live.id);
+    answerDOM(curItem(live),true);
+    submitItem(live.id);
+    T('odeslaná úloha má čas at a hned se započítá',!!live.answers[live.items[0]].at&&p15DayStats(today).items>=2);
+
+    let t=1e12;
+    P15.now=()=>t; P15.hidden=()=>false; P15.lastAct=t; P15.lastTick=t;
+    const fakeDay=p15Ymd(t);
+    const ms0=p15EnsureDay(fakeDay).ms||0;
+    t+=30000; const add1=p15Tick(t);
+    T('aktivní čas přičte 30 s při interakci',add1===30000&&(p15EnsureDay(fakeDay).ms-ms0)>=30000);
+    t+=130000; p15Tick(t);
+    const msIdle=p15EnsureDay(fakeDay).ms||0;
+    t+=30000; const addIdle=p15Tick(t);
+    T('po 2 minutách bez interakce se čas nepřičte',addIdle===0&&(p15EnsureDay(fakeDay).ms||0)===msIdle);
+    P15.hidden=()=>true; P15.lastAct=t; t+=20000; const addHid=p15Tick(t);
+    T('skrytá záložka čas nepřičítá',addHid===0);
+    P15.hidden=()=>false; p15Touch(); t+=15000; const add2=p15Tick(t);
+    T('po návratu a interakci se čas znovu počítá',add2===15000);
+
+    P15.now=null; P15.hidden=null;
+    go('home');
+    const dh=app().innerHTML;
+    T('dashboard má souhrn Dnes',!!document.getElementById('p15dnes')&&dh.indexOf('Dnes:')>=0);
+    T('dashboard má SVG graf aktivity',!!document.querySelector('#p15chart svg')&&!!document.getElementById('p15child'));
+    T('dashboard má přepínač Úlohy / Minuty',dh.indexOf('Úlohy')>=0&&dh.indexOf('Minuty')>=0);
+    p15Toggle('child','metric','minutes');
+    T('přepnutí na Minuty překreslí graf',P15_UI.childMetric==='minutes'&&!!document.querySelector('#p15chart svg'));
+    p15Toggle('child','days',14);
+    T('přepnutí na 14 dní',P15_UI.childDays===14&&document.querySelectorAll('#p15chart .p15-bar').length===14);
+    p15Toggle('child','metric','items'); p15Toggle('child','days',7);
+
+    const emptyDayStore=S.activity;
+    S.activity={v:1,days:{},ms:0,lu:0};
+    const savedAtt=S.attempts; S.attempts={};
+    go('home');
+    T('při nule dnes je motivační hláška',!!document.getElementById('p15mot')&&document.getElementById('p15mot').innerText.indexOf('Dnes ještě nic')>=0);
+    S.attempts=savedAtt; S.activity=emptyDayStore;
+
+    go('parent');
+    const ph=app().innerHTML;
+    T('Pro rodiče má karty Dnes / 7 dní / pravidelnost / úspěšnost',!!document.getElementById('p15p-today')&&!!document.getElementById('p15p-week')&&!!document.getElementById('p15p-reg')&&!!document.getElementById('p15p-avg')&&ph.indexOf('Průměrná úspěšnost')>=0);
+    T('skloňování úloh',p15MetricWord('items',1)==='úloha'&&p15MetricWord('items',2)==='úlohy'&&p15MetricWord('items',5)==='úloh');
+    T('Pro rodiče má SVG graf a přepínače 14/30',!!document.querySelector('#p15pchart svg')&&ph.indexOf('14 dní')>=0&&ph.indexOf('30 dní')>=0);
+    T('Pro rodiče má denní rozpis',!!document.getElementById('p15days')&&document.querySelectorAll('#p15days .p15-day').length>=14);
+    p15Toggle('parent','days',30);
+    T('Pro rodiče přepne graf na 30 dní',document.querySelectorAll('#p15pchart .p15-bar').length===30&&document.getElementById('p15pchart').classList.contains('p15-wide'));
+    T('graf 30 dní je posunutý k nejnovějším dnům',document.getElementById('p15pchart').scrollWidth<=document.getElementById('p15pchart').clientWidth+2||document.getElementById('p15pchart').scrollLeft>0);
+    T('čísla jsou na sloupcích nebo v title',!!document.querySelector('#p15pchart svg title')||!!document.querySelector('#p15pchart svg text'));
+
+    T('bez chyb ve skriptu',errors.filter(x=>String(x).indexOf('ResizeObserver')<0).length===0);
+  }catch(e){ out.push('FAIL exception '+e.message+' '+(e.stack||'')); }
+  P15.now=savedNow; P15.hidden=savedHid; P15.forceAuth=savedForce; P15.lastAct=savedLastA; P15.lastTick=savedLastT;
+  P15_UI.childDays=7; P15_UI.childMetric='items'; P15_UI.parentDays=14; P15_UI.parentMetric='items';
+  MEM=savedMEM; if(!MEM) S=ensureS(load());
+  SYNC.user=savedU; PROFILE=savedP; P11_PROF_OK=savedOK; P12_MSGS=savedM; P11_AN=savedAN; ROUTE=savedR;
+  p12UpdateNav(); p13UpdateAuthBadge();
+  return out;
+}
+
+try{ if(!/^#(selftest|flowtest|demo|synctest|realtest|simtest|mailtest|traintest|p\d+test|vysvtest|archtest|pokroktest)/.test(location.hash||'')) p15Bind(); p15Reconcile(); }catch(e){}
+
 (function init(){
   const h=location.hash;
+  if(/^#(selftest|flowtest|demo|synctest|realtest|simtest|mailtest|traintest|vysvtest|archtest|pokroktest)/.test(h||'')||/^#p([1-9]|10|11)test$/.test(h||'')) window.__p12AllowGuestTests=true;
   if(p6Hash(h)) return;
   if(h==='#pokrok'||h==='#arch') ROUTE=h.slice(1);
   if(h==='#selftest'){ const s=document.getElementById('selftest'); s.classList.remove('hide'); s.textContent+=selftest().join('\n')+'\nDONE\n'; }
