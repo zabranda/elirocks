@@ -107,3 +107,11 @@ Zdroj úloh a klíčů: Cermat (prijimacky.cermat.gov.cz), statistiky úspěšno
 - Po přihlášení uvidíš na úvodním dashboardu kartu **Zprávy od Anny** – poslední vzkazy, co trénovat, bez čekání v chatu.
   Čas je v pražském čase, nová zpráva je zvýrazněná, tlačítko otevře chat s Annou. Když Anna ještě nic nenapsala, je tam vzkaz
   k osobnímu tréninku nebo krátká pozitivní pozvánka. Před přihlášením se osobní zprávy neukazují.
+
+--- Verze 1.13 ---
+- Na dashboardu po přihlášení je karta **Tvoje aktivita**: Dnes (úlohy a minuty) a graf posledních 7 nebo 14 dní.
+  Přepínač Úlohy / Minuty ukáže, kolik úloh a kolik času šlo do učení. Když dnes ještě nic není, je tam krátká motivační hláška.
+- Záložka **Pro rodiče** má přehled: Dnes, posledních 7 dní, pravidelnost (aktivní dny a série) a průměrnou úspěšnost
+  z dokončených testů. Graf jde přepnout na 14 nebo 30 dní a na úlohy nebo minuty; pod ním je denní rozpis včetně testů a skóre.
+- Aktivní minuty se počítají jen při skutečném používání. Když je záložka schovaná nebo 2 minuty nic neděláš, čas se zastaví.
+- Denní aktivita se ukládá k účtu a synchronizuje mezi telefonem a počítačem. Starší dny se dopočítají z už uložených pokusů.
